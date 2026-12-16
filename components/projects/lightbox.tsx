@@ -1,0 +1,80 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import type { ProjectItem } from "./types";
+
+export type Slide = { project: ProjectItem; src: string; order: number };
+
+export function slidesOf(projects: ProjectItem[]): Slide[] {
+  return projects.flatMap((project) => (project.images ?? []).map((src, i) => ({ project, src, order: i + 1 })));
+}
+
+const navButton = "flex min-h-12 items-center border border-white/50 px-6 text-[15px] font-semibold hover:bg-white hover:text-navy-deep";
+
+/** index가 null이 아니면 열린다. 포커스 가두기와 Esc 닫기는 dialog 기본 동작을 쓴다. */
+export function Lightbox({ slides, index, onChange }: { slides: Slide[]; index: number | null; onChange: (index: number | null) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const slide = index === null ? undefined : slides[index];
+  const open = Boolean(slide);
+
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
+
+  const move = (step: number) => {
+    if (index !== null) onChange((index + step + slides.length) % slides.length);
+  };
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label="시공 사진 크게 보기"
+      onClose={() => onChange(null)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") move(-1);
+        if (e.key === "ArrowRight") move(1);
+      }}
+      className="m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-navy-deep text-white"
+    >
+      {slide && index !== null && (
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between px-5 py-3 md:px-10">
+            <p className="text-sm text-white/80 tabular-nums">{index + 1} / {slides.length}</p>
+            <button type="button" autoFocus onClick={() => onChange(null)} className="-mr-3 min-h-11 px-3 text-base font-semibold hover:underline">닫기</button>
+          </div>
+          <div className="flex min-h-0 flex-1 items-center justify-center px-5 md:px-10" onClick={(e) => e.target === e.currentTarget && onChange(null)}>
+            {/* 원본이 작은 사진이 많아 원본 크기보다 늘리지 않는다. */}
+            <Image
+              key={slide.src}
+              src={slide.src}
+              alt={`${slide.project.title} 시공 사진 ${slide.order}`}
+              width={1600}
+              height={1200}
+              unoptimized
+              loading="eager"
+              className="h-auto max-h-full w-auto max-w-full"
+            />
+          </div>
+          <div className="flex flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-10 md:py-6">
+            <div aria-live="polite">
+              <p className="text-lg leading-snug font-bold md:text-xl">{slide.project.title}</p>
+              <p className="mt-1 text-[15px] text-white/80">
+                {[slide.project.client, slide.project.period, slide.project.category].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            {slides.length > 1 && (
+              <div className="grid shrink-0 grid-cols-2 gap-2 text-center">
+                <button type="button" onClick={() => move(-1)} className={`${navButton} justify-center`}>이전</button>
+                <button type="button" onClick={() => move(1)} className={`${navButton} justify-center`}>다음</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+}

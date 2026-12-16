@@ -1,0 +1,24 @@
+/** 초기 데이터 입력: npm run db:seed (이미 데이터가 있는 표는 건너뜀) */
+import { config } from "dotenv";
+import { neon } from "@neondatabase/serverless";
+import { count, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/neon-http";
+import projectsSeed from "../data/projects.json";
+import { projects } from "../lib/db/schema";
+
+config({ path: ".env.local", quiet: true });
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL이 없습니다. .env.local을 확인하세요.");
+const db = drizzle(neon(process.env.DATABASE_URL));
+
+async function main() {
+  const [{ n: projectCount }] = await db.select({ n: count() }).from(projects);
+  if (projectCount === 0) {
+    const rows = projectsSeed.map(({ id, title, client, period, year, category, images }) => ({
+      id, title, client, period, year, category, images,
+    }));
+    await db.insert(projects).values(rows);
+    await db.execute(sql`select setval(pg_get_serial_sequence('projects','id'), (select max(id) from projects))`);
+  }
+  console.log(`시공실적 ${projectCount || projectsSeed.length}건`);
+}
+main();
