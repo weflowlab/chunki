@@ -48,12 +48,11 @@ export const noticeSchema = z.object({
   published: checkbox,
 });
 
-const imageUrl = z.string().max(500).refine((value) => {
-  if (/^\/images\/projects\/[\w-]+\.webp$/.test(value)) return true;
-  if (!URL.canParse(value)) return false;
-  const url = new URL(value);
-  return url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com");
-}, "사용할 수 없는 사진 주소가 있습니다.");
+/** 옛 사이트에서 옮긴 사진이거나, 관리자 화면에서 올린 사진(https)인지 형식만 본다. 저장소 주소 확인은 서버에서 한다. */
+const imageUrl = z.string().max(500).refine(
+  (value) => /^\/images\/projects\/[\w-]+\.webp$/.test(value) || /^https:\/\/[^\s]+\/projects\/[\w-]+\.(jpg|png|webp)$/.test(value),
+  "사용할 수 없는 사진 주소가 있습니다.",
+);
 
 export const projectSchema = z.object({
   title: text("공사명", 150),

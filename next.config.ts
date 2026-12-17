@@ -12,10 +12,16 @@ const oldBoard = (path: string, id: string, destination: string, permanent = tru
   permanent,
 });
 
+/** 관리자에서 올린 시공실적 사진 (Neon Object Storage, public_read 버킷) */
+const storage = process.env.AWS_ENDPOINT_URL_S3 && process.env.NEON_BUCKET
+  ? { url: new URL(process.env.AWS_ENDPOINT_URL_S3), bucket: process.env.NEON_BUCKET }
+  : null;
+
 const nextConfig: NextConfig = {
   images: {
-    // 관리자에서 올린 시공실적 사진 (Vercel Blob)
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+    remotePatterns: storage
+      ? [{ protocol: "https", hostname: storage.url.hostname, pathname: `/${storage.bucket}/projects/**` }]
+      : [],
   },
   poweredByHeader: false,
   async headers() {

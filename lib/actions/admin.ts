@@ -1,11 +1,11 @@
 "use server";
 
-import { del } from "@vercel/blob";
 import { eq } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { logError } from "@/lib/actions/log";
 import { isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { deleteStored, isStoredUrl } from "@/lib/storage";
 import { inquiries, notices, projects } from "@/lib/db/schema";
 import { idSchema, invalid, noticeSchema, projectSchema, type FormState } from "@/lib/validation";
 
@@ -80,13 +80,11 @@ export async function deleteNotice(id: number): Promise<FormState> {
 }
 
 /** 관리자에서 올린 사진만 저장소에서 지운다. 실패해도 저장 결과에는 영향을 주지 않는다. */
-async function removeBlobs(images: string[]) {
-  const urls = images.filter((src) => src.startsWith("https://"));
-  if (!urls.length || !process.env.BLOB_READ_WRITE_TOKEN) return;
+async function removePhotos(images: string[]) {
   try {
-    await del(urls);
+    await deleteStored(images);
   } catch (error) {
-    logError("blob", error);
+    logError("storage", error);
   }
 }
 
@@ -96,11 +94,14 @@ export async function saveProject(formData: FormData): Promise<FormState> {
     const parsed = projectSchema.safeParse({ ...Object.fromEntries(formData), images: formData.getAll("images") });
     if (!parsed.success) return invalid(parsed.error);
     if (id === undefined) return missing;
+    if (parsed.data.images.some((src) => src.startsWith("https://") && !isStoredUrl(src))) {
+      return { ok: false, message: "입력한 내용을 확인해 주세요.", errors: { images: ["사용할 수 없는 사진 주소가 있습니다."] } };
+    }
     if (id) {
       const [before] = await db.select({ images: projects.images }).from(projects).where(eq(projects.id, id));
       if (!before) return missing;
       await db.update(projects).set(parsed.data).where(eq(projects.id, id));
-      await removeBlobs(before.images.filter((src) => !parsed.data.images.includes(src)));
+      await removePhotos(before.images.filter((src) => !parsed.data.images.includes(src)));
     } else {
       await db.insert(projects).values(parsed.data);
     }
@@ -114,7 +115,7 @@ export async function deleteProject(id: number): Promise<FormState> {
     const parsed = idSchema.safeParse(id);
     if (!parsed.success) return missing;
     const [row] = await db.delete(projects).where(eq(projects.id, parsed.data)).returning({ images: projects.images });
-    if (row) await removeBlobs(row.images);
+    if (row) await removePhotos(row.images);
     updateTag("projects");
     return done("시공실적을 삭제했습니다.");
   });

@@ -1,11 +1,9 @@
 "use client";
 
-import { upload } from "@vercel/blob/client";
 import Image from "next/image";
 import { useState, type ChangeEvent } from "react";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_PROJECT_IMAGES } from "@/lib/validation";
 
-const EXTENSION: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const small = "min-h-11 flex-1 px-1 text-sm font-semibold";
 
 /** 사진은 브라우저에서 저장소로 바로 올리고, 저장 버튼을 누를 때 주소 목록만 서버로 보낸다. */
@@ -33,9 +31,15 @@ export function PhotoField({ initial, canUpload, error, onUploading }: { initial
     for (const [i, file] of queue.entries()) {
       setProgress(`사진 ${queue.length}장 중 ${i + 1}번째를 올리고 있습니다.`);
       try {
-        const { url } = await upload(`projects/${Date.now()}.${EXTENSION[file.type]}`, file, {
-          access: "public", handleUploadUrl: "/admin/upload", contentType: file.type,
+        const ticket = await fetch("/admin/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: file.type, size: file.size }),
         });
+        if (!ticket.ok) throw new Error("ticket");
+        const { uploadUrl, url } = (await ticket.json()) as { uploadUrl: string; url: string };
+        const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+        if (!put.ok) throw new Error("upload");
         setImages((list) => [...list, url]);
       } catch {
         problems.push(`${file.name}: 올리지 못했습니다. 다시 시도하거나 로그인 상태를 확인해 주세요.`);

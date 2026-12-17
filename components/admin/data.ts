@@ -4,6 +4,7 @@ import { logError } from "@/lib/actions/log";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { inquiries, notices, projects } from "@/lib/db/schema";
+import { storageReady } from "@/lib/storage";
 
 /** 관리자 화면 조회. 모든 함수가 세션을 먼저 확인하고, 캐시하지 않은 최신 값을 읽는다. */
 
@@ -66,7 +67,7 @@ export const findProject = (id: number) => read(async (d) => (await d.select().f
 /** 사진 저장소 연결 여부. */
 export async function canUploadPhotos(): Promise<boolean> {
   await requireAdmin();
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  return storageReady();
 }
 
 /** 주소창의 page 값 */

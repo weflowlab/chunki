@@ -24,7 +24,8 @@ http://localhost:3000 에서 확인합니다. `DATABASE_URL`이 비어 있으면
 | `ADMIN_PASSWORD` | 관리자 비밀번호, 12자 이상 |
 | `SESSION_SECRET` | 로그인 서명 키, 32자 이상. `openssl rand -base64 32`로 생성 |
 | `CRON_SECRET` | 처리완료 후 1년이 지난 문의를 매일 자동 삭제할 때 쓰는 키. `openssl rand -hex 32`로 생성 |
-| `BLOB_READ_WRITE_TOKEN` | 관리자 사진 업로드용 Vercel Blob 토큰 |
+| `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | 관리자 사진 저장소(Neon Object Storage) 접속 정보. Neon 콘솔 Connect → Storage → Parameters only |
+| `NEON_BUCKET` | 사진 버킷 이름. 버킷은 `public_read`로 만들어야 하며 나중에 바꿀 수 없습니다 |
 | `NEXT_PUBLIC_SITE_URL` | 실제 서비스 주소. 사이트맵과 검색엔진용 주소에 사용 |
 
 ## 데이터베이스 연결
@@ -45,8 +46,8 @@ npm run db:seed
 ## Vercel 배포
 
 1. Git 저장소를 Vercel 프로젝트로 가져옵니다.
-2. Storage에서 Neon과 Blob을 연결합니다. `DATABASE_URL`과 `BLOB_READ_WRITE_TOKEN`이 입력됐는지 확인합니다.
-3. `ADMIN_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`을 직접 등록합니다.
+2. Storage에서 Neon을 연결합니다. `DATABASE_URL`과 `AWS_*` 네 항목이 입력됐는지 확인합니다.
+3. `ADMIN_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET`, `NEON_BUCKET`, `NEXT_PUBLIC_SITE_URL`을 직접 등록합니다.
 4. 운영 데이터베이스에 `npm run db:migrate`와 `npm run db:seed`를 한 번 실행합니다. 배포할 때 자동으로 실행되지 않습니다.
 5. 배포합니다. 환경변수를 바꾸면 다시 배포해야 적용됩니다.
 
