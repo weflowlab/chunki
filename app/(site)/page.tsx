@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { CourtList } from "@/components/home/court-list";
 import { Hero, type HeroSlide } from "@/components/home/hero";
+import { toProjectItem } from "@/components/projects/types";
 import { ProjectShowcase, type ShowcaseItem, type ShowcaseTab } from "@/components/home/project-showcase";
 import { SectionHead } from "@/components/home/section-head";
 import { SolutionCards } from "@/components/home/solution-cards";
@@ -24,7 +25,7 @@ const PER_TAB = 6;
 const CATEGORY_TABS = 4;
 
 function toItem(p: PublicProject): ShowcaseItem {
-  return { id: p.id, title: p.title, category: p.category, client: p.client ?? "", year: p.year ?? null, src: p.images[0] };
+  return { ...toProjectItem(p), images: p.images };
 }
 
 function showcaseTabs(projects: PublicProject[]): ShowcaseTab[] {

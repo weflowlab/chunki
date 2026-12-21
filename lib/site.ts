@@ -8,7 +8,10 @@ export const SITE = {
   tel: "02-595-0868",
   email: "chunki04@daum.net",
   instagram: "https://www.instagram.com/inhauni_tennis",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.chun-ki.com",
+  // 직접 정한 주소가 없으면 Vercel의 운영 도메인을 쓴다(공유 미리보기 사진·사이트맵 주소가 실제로 열리도록).
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://www.chun-ki.com"),
   description:
     "테니스장, 다목적구장, 실내체육관 등 체육시설 바닥재 전문 시공 기업 천기산업개발입니다. 1997년 설립 이후 전국 체육시설을 시공하고 테니스장을 운영합니다.",
 } as const;
