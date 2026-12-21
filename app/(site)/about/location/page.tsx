@@ -20,7 +20,7 @@ export default function LocationPage() {
         <Container>
           <h2 className="text-[15px] font-semibold text-muted">주소</h2>
           <address className="mt-3 max-w-4xl text-3xl leading-snug font-bold tracking-tight not-italic md:text-5xl md:leading-snug">{SITE.address}</address>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-9 grid max-w-3xl gap-2.5 sm:grid-cols-3 sm:gap-3">
             <a href={`https://map.naver.com/p/search/${query}`} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}>네이버지도에서 보기<span className="sr-only"> (새 창)</span></a>
             <a href={`https://map.kakao.com/link/search/${query}`} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>카카오맵에서 보기<span className="sr-only"> (새 창)</span></a>
             <a href={`https://www.google.com/maps/search/?api=1&query=${query}`} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>구글지도에서 보기<span className="sr-only"> (새 창)</span></a>

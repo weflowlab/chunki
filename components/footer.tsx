@@ -20,7 +20,7 @@ export function Footer() {
             </address>
           </div>
           <nav aria-label="하단 메뉴">
-            <ul className="grid grid-cols-2 gap-x-12 gap-y-3 text-[15px] font-semibold text-white">
+            <ul className="grid grid-cols-2 gap-y-3 lg:gap-x-12 text-[15px] font-semibold text-white">
               {[...NAV, { label: "문의하기", href: "/contact" }].map((n) => (
                 <li key={n.href}><Link href={n.href} className="hover:underline">{n.label}</Link></li>
               ))}

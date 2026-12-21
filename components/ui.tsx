@@ -31,7 +31,7 @@ export function PageHero({ title, description, image, imagePosition = "center", 
       <div className="absolute inset-0 bg-linear-to-t from-navy-deep/90 via-navy-deep/45 to-navy-deep/50" />
       <Container className="relative pt-32 pb-12 md:pb-16">
         <h1 className="text-4xl font-bold tracking-tight md:text-6xl">{title}</h1>
-        {description && <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">{description}</p>}
+        {description && <p className="mt-4 max-w-2xl text-base leading-relaxed whitespace-pre-line text-white/85 md:text-lg">{description}</p>}
       </Container>
     </section>
   );

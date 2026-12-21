@@ -12,6 +12,9 @@ function HeaderView({ pathname }: { pathname: string }) {
   // 드롭다운 항목을 누르면 포커스와 마우스가 메뉴에 남아 있어도 닫는다. 마우스가 메뉴를 벗어나면 다시 열 수 있다.
   const [dismissed, setDismissed] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  // 모바일 메뉴에서 펼쳐 둔 하위 메뉴. 열 때마다 지금 보고 있는 페이지의 메뉴를 펼친다.
+  const [openSection, setOpenSection] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -21,6 +24,15 @@ function HeaderView({ pathname }: { pathname: string }) {
   }, []);
 
   const close = () => dialog.current?.close();
+  const openedByPointer = useRef(false);
+  const open = (e: { detail: number }) => {
+    // 마우스·터치로 열었으면(detail > 0) 닫은 뒤 햄버거 버튼에 포커스 테두리가 남지 않게 한다. 키보드로 열었으면 포커스를 돌려준다.
+    openedByPointer.current = e.detail > 0;
+    setOpenSection(NAV.find((item) => item.children && isSectionActive(item))?.href ?? null);
+    dialog.current?.showModal();
+    // 브라우저가 첫 버튼(닫기)에 포커스를 주면 테두리가 보이므로, 패널 자체에 포커스를 둔다.
+    panel.current?.focus();
+  };
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   // 하위 메뉴 페이지(예: 고객지원 > 자료실)에 있을 때도 상위 메뉴를 표시한다.
   const isSectionActive = (item: NavItem) => isActive(item.href) || (item.children?.some((c) => isActive(c.href)) ?? false);
@@ -71,33 +83,83 @@ function HeaderView({ pathname }: { pathname: string }) {
             문의하기
           </Link>
         </nav>
-        <button type="button" aria-label="메뉴 열기" onClick={() => dialog.current?.showModal()} className="-mr-2 flex size-11 flex-col items-center justify-center gap-1.5 lg:hidden">
+        <button type="button" aria-label="메뉴 열기" onClick={open} className="-mr-2 flex size-11 flex-col items-center justify-center gap-1.5 lg:hidden">
           <span className="h-0.5 w-6 bg-current" /><span className="h-0.5 w-6 bg-current" /><span className="h-0.5 w-6 bg-current" />
         </button>
       </div>
 
-      <dialog ref={dialog} aria-label="전체 메뉴" className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-navy-deep text-white">
-        <div className="flex h-18 items-center justify-between px-5">
-          <Logo className="h-8" />
-          <button type="button" onClick={close} className="-mr-2 px-2 py-3 text-base font-semibold">닫기</button>
+      <dialog
+        ref={dialog}
+        aria-label="전체 메뉴"
+        onClose={() => { if (openedByPointer.current) (document.activeElement as HTMLElement | null)?.blur(); }}
+        onClick={(e) => { if (e.target === e.currentTarget) close(); }}
+        className="drawer m-0 ml-auto h-dvh max-h-none w-[78%] max-w-sm overflow-hidden bg-white text-ink backdrop:bg-black/50"
+      >
+        <div ref={panel} tabIndex={-1} className="flex h-full flex-col outline-none">
+          <div className="flex h-18 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+            <Logo className="h-7 text-navy" />
+            <button type="button" onClick={close} aria-label="메뉴 닫기" className="flex size-11 items-center justify-center">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-current stroke-2"><path d="M5 5l14 14M19 5L5 19" /></svg>
+            </button>
+          </div>
+          <nav aria-label="모바일 메뉴" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-3">
+            <ul>
+              {NAV.map((item) => {
+                const children = item.children;
+                const current = isSectionActive(item);
+                if (!children?.length) {
+                  return (
+                    <li key={item.href}>
+                      <Link href={item.href} onClick={close} aria-current={current ? "page" : undefined} className="flex min-h-14 items-center px-6 text-lg font-bold aria-[current=page]:text-court">
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                }
+                const expanded = openSection === item.href;
+                const id = `mobile-sub-${item.href.replace(/\W/g, "")}`;
+                return (
+                  <li key={item.href}>
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={id}
+                      onClick={() => setOpenSection(expanded ? null : item.href)}
+                      className={`flex min-h-14 w-full items-center justify-between px-6 text-left text-lg font-bold ${current || expanded ? "text-court" : ""}`}
+                    >
+                      {item.label}
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-5 fill-none stroke-current stroke-2 transition-transform ${expanded ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>
+                    </button>
+                    <ul id={id} hidden={!expanded} className="bg-mist py-2">
+                      {children.map((c) => (
+                        <li key={c.href}>
+                          <Link
+                            href={c.href}
+                            onClick={close}
+                            aria-current={activeChild(item) === c.href ? "page" : undefined}
+                            className="flex min-h-12 items-center px-9 text-base text-ink/75 aria-[current=page]:font-semibold aria-[current=page]:text-court"
+                          >
+                            {c.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="grid shrink-0 gap-2.5 border-t border-line p-5">
+            <a href={`tel:${SITE.tel}`} className="flex min-h-13 items-center justify-center gap-2 border border-line font-semibold">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-[#1e9e4a]"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg>
+              전화하기
+            </a>
+            <Link href="/contact" onClick={close} className="flex min-h-13 items-center justify-center gap-2 bg-navy font-semibold text-white">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M9 4.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="3" rx="1" /><path d="M9 12h6M9 16h6" /></svg>
+              문의하기
+            </Link>
+          </div>
         </div>
-        <nav aria-label="모바일 메뉴" className="px-5 pt-6 pb-12">
-          <ul>
-            {[...NAV, { label: "문의하기", href: "/contact" }].map((item) => (
-              <li key={item.href} className="border-b border-white/15 py-4">
-                <Link href={item.href} onClick={close} className="block py-1 text-2xl font-bold">{item.label}</Link>
-                {"children" in item && item.children && (
-                  <ul className="mt-2 flex flex-wrap gap-x-5">
-                    {item.children.filter((c, i) => i > 0 || !isOverview(item, c)).map((c) => (
-                      <li key={c.href}><Link href={c.href} onClick={close} className="block py-2 text-white/75">{c.label}</Link></li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-          <a href={`tel:${SITE.tel}`} className="mt-8 block text-xl font-bold">{SITE.tel}</a>
-        </nav>
       </dialog>
     </header>
   );
@@ -105,12 +167,6 @@ function HeaderView({ pathname }: { pathname: string }) {
 
 function HeaderWithPath() {
   return <HeaderView pathname={usePathname()} />;
-}
-
-// 상위 메뉴와 같은 페이지를 가리키는 첫 하위 항목(회사소개, 전체 제품)은 모바일 메뉴에서 뺀다.
-// 고객지원 > 공지사항처럼 이름이 다른 항목은 남긴다.
-function isOverview(item: NavItem, child: NavItem) {
-  return child.href === item.href && (child.label === item.label || child.label.startsWith("전체"));
 }
 
 /** 주소가 요청 시점에 정해지는 페이지(/notices/[id])에서도 헤더가 먼저 보이도록 현재 메뉴 표시만 나중에 채운다. */

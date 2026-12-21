@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ProductsPage() {
   return (
     <>
-      <PageHero title="제품소개" description="시설 용도를 고르면 바닥재의 구성과 특성, 시공한 현장을 볼 수 있습니다." image="/images/site/gymnasium.webp" />
+      <PageHero title="제품소개" description={"시설 용도를 고르면 바닥재의 구성과 특성,\n시공한 현장을 볼 수 있습니다."} image="/images/site/gymnasium.webp" />
       <Container className="py-14 md:py-24">
         <h2 className="sr-only">용도별 제품</h2>
         <ProductLineup items={products.map(({ slug, name, brand, summary, image }) => ({ slug, name, brand, summary, image }))} />

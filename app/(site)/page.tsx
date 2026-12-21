@@ -71,7 +71,7 @@ export default async function Home() {
     {
       eyebrow: "Tennis Court Operation",
       title: `테니스장 ${courts.length}곳을\n직접 운영합니다`,
-      description: "코트마다 다른 바닥과 이용 시간, 예약 방법을 한곳에서 확인하세요.",
+      description: "코트마다 다른 바닥과 이용 시간, 예약 방법을\n한곳에서 확인하세요.",
       image: "/images/site/hero-courts-aerial.webp",
       primary: { label: "테니스장 찾기", href: "/courts" },
       secondary: { label: "공지사항", href: "/notices" },
@@ -79,7 +79,7 @@ export default async function Home() {
     {
       eyebrow: "Flooring for Every Sport",
       title: "종목에 맞는\n바닥은 따로 있습니다",
-      description: "사용할 종목과 실내외 환경에 맞춰 바닥재를 안내해 드립니다.",
+      description: "사용할 종목과 실내외 환경에 맞춰\n바닥재를 안내해 드립니다.",
       image: "/images/site/hero-track.webp",
       primary: { label: "제품 살펴보기", href: "/products" },
       secondary: { label: "시공 문의", href: "/contact" },

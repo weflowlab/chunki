@@ -151,7 +151,7 @@ export default async function ProductPage({ params }: Props) {
 
         {related.length > 0 && (
           <section>
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <SectionTitle title="시공실적" />
               <Link href={`/projects?category=${encodeURIComponent(product.projectCategory!)}`} className="inline-flex min-h-11 items-center font-semibold text-court underline underline-offset-4">
                 {product.projectCategory} 실적 {related.length}건 보기

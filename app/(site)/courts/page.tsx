@@ -17,7 +17,7 @@ export default async function CourtsPage() {
     <>
       <PageHero title="테니스장 운영" description={`천기산업개발이 운영하는 테니스장 ${courts.length}곳입니다.`} image="/images/site/net.webp" />
       <Container className="py-16 md:py-24">
-        <SectionTitle title="구장별 이용 안내" description="예약 가능 여부와 이용 요금은 각 구장에 전화로 확인해 주세요." />
+        <SectionTitle title="구장별 이용 안내" description={"예약 가능 여부와 이용 요금은\n각 구장에 전화로 확인해 주세요."} />
         <div className="mt-10 md:mt-14">
           <CourtDirectory courts={courts} />
           <CourtFocus />

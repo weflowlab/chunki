@@ -71,7 +71,7 @@ export function Lightbox({ slides, index, onChange, noun = "시공 사진" }: { 
               </p>
             </div>
             {slides.length > 1 && (
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 gap-2 self-end md:self-auto">
                 <button type="button" onClick={() => move(-1)} aria-label="이전 사진" className={navButton}>
                   <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}><path d="m15 5-7 7 7 7" /></svg>
                 </button>

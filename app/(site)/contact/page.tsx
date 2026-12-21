@@ -20,7 +20,7 @@ const channels = [
 export default function ContactPage({ searchParams }: PageProps<"/contact">) {
   return (
     <>
-      <PageHero title="문의하기" description="시공과 유지보수, 테니스장 이용에 관해 궁금한 점을 남겨 주세요." image="/images/site/contact-net.webp" />
+      <PageHero title="문의하기" description={"시공과 유지보수, 테니스장 이용에 관해\n궁금한 점을 남겨 주세요."} image="/images/site/contact-net.webp" />
       <Container className="grid gap-14 py-16 md:py-24 lg:grid-cols-[1fr_360px] lg:gap-24">
         <section aria-labelledby="form-title">
           <h2 id="form-title" className="mb-10 text-3xl font-bold tracking-tight">문의 남기기</h2>
