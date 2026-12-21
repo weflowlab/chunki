@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { FeaturedProjects } from "@/components/home/featured-projects";
+import { CourtList } from "@/components/home/court-list";
 import { Hero, type HeroSlide } from "@/components/home/hero";
-import { ProductMosaic } from "@/components/home/product-mosaic";
+import { ProjectShowcase, type ShowcaseItem, type ShowcaseTab } from "@/components/home/project-showcase";
+import { SectionHead } from "@/components/home/section-head";
+import { SolutionCards } from "@/components/home/solution-cards";
 import { OrganizationJsonLd } from "@/components/json-ld";
-import { ButtonLink, Container, SectionTitle } from "@/components/ui";
-import { getCourts, getNotices, getProjects } from "@/lib/data";
+import { ButtonLink, Container } from "@/components/ui";
+import { products } from "@/data/products";
+import { getCourts, getNotices, getProjects, type PublicProject } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,32 +19,88 @@ export const metadata: Metadata = {
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" });
 
+/** '전체' 탭에서 먼저 보여줄 대표 실적과 사용할 사진 순서. 없으면 사진이 있는 최신 실적으로 채운다. */
+const PICKS = [
+  { id: 485, photo: 1 },
+  { id: 416, photo: 1 },
+  { id: 484, photo: 0 },
+  { id: 470, photo: 0 },
+];
+const PER_TAB = 6;
+const CATEGORY_TABS = 4;
+
+function toItem(p: PublicProject, photo = 0): ShowcaseItem {
+  return { id: p.id, title: p.title, category: p.category, client: p.client ?? "", year: p.year ?? null, src: p.images[photo] ?? p.images[0] };
+}
+
+function showcaseTabs(projects: PublicProject[]): ShowcaseTab[] {
+  const withPhoto = projects.filter((p) => p.images.length > 0);
+  const picked = PICKS.flatMap(({ id, photo }) => {
+    const p = withPhoto.find((x) => x.id === id);
+    return p ? [toItem(p, photo)] : [];
+  });
+  const rest = withPhoto.filter((p) => !picked.some((x) => x.id === p.id)).map((p) => toItem(p));
+  const all = [...picked, ...rest].slice(0, PER_TAB);
+
+  const counts = new Map<string, number>();
+  for (const p of withPhoto) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  const categories = [...counts].sort((a, b) => b[1] - a[1]).slice(0, CATEGORY_TABS).map(([c]) => c);
+
+  return [
+    { label: "전체", href: "/projects", items: all },
+    ...categories.map((c) => ({
+      label: c,
+      href: `/projects?category=${encodeURIComponent(c)}`,
+      items: withPhoto.filter((p) => p.category === c).slice(0, PER_TAB).map((p) => toItem(p)),
+    })),
+  ];
+}
+
+/* TODO(고객 확인): 실제 시공 절차와 맞는지 확인받기. 확인 전까지 구체적인 주장은 넣지 않는다. */
+const PROCESS = [
+  { title: "상담 문의", description: "시설 종류와 위치, 대략의 면적을 알려주시면 상담을 시작합니다." },
+  { title: "현장 확인", description: "현장을 찾아 기존 바닥과 기층 상태, 배수 여건을 살핍니다." },
+  { title: "바닥재 제안 · 견적", description: "종목과 실내외 환경, 예산에 맞는 바닥재를 제안하고 견적을 드립니다." },
+  { title: "시공", description: "기층 정리부터 표층 마감, 라인 마킹까지 진행합니다." },
+  { title: "준공 · 관리", description: "준공 후에도 손상된 부위는 부분 보수로 관리할 수 있습니다." },
+];
+
 export default async function Home() {
   const [projects, courts, notices] = await Promise.all([getProjects(), getCourts(), getNotices()]);
+  const tabs = showcaseTabs(projects);
 
   const slides: HeroSlide[] = [
     {
+      eyebrow: "Sports Flooring Since 1997",
       title: "경기가 시작되는\n바닥을 만듭니다",
-      description: "테니스장부터 육상트랙, 실내체육관까지. 1997년부터 체육시설 바닥재를 시공해 왔습니다.",
-      image: "/images/site/net.webp",
+      description: "테니스장부터 육상트랙, 실내체육관까지.\n1997년부터 체육시설 바닥재를 시공해 왔습니다.",
+      image: "/images/site/hero-stadium-court.webp",
       primary: { label: "시공실적 보기", href: "/projects" },
       secondary: { label: "시공 문의", href: "/contact" },
     },
     {
+      eyebrow: "Tennis Court Operation",
       title: `테니스장 ${courts.length}곳을\n직접 운영합니다`,
       description: "코트마다 다른 바닥과 이용 시간, 예약 방법을 한곳에서 확인하세요.",
-      image: "/images/site/courts-aerial.webp",
+      image: "/images/site/hero-courts-aerial.webp",
       primary: { label: "테니스장 찾기", href: "/courts" },
       secondary: { label: "공지사항", href: "/notices" },
     },
     {
+      eyebrow: "Flooring for Every Sport",
       title: "종목에 맞는\n바닥은 따로 있습니다",
       description: "사용할 종목과 실내외 환경에 맞춰 바닥재를 안내해 드립니다.",
-      image: "/images/site/gymnasium.webp",
-      imagePosition: "center 70%",
+      image: "/images/site/hero-track.webp",
       primary: { label: "제품 살펴보기", href: "/products" },
       secondary: { label: "시공 문의", href: "/contact" },
     },
+  ];
+
+  const stats = [
+    { value: "1997", label: "설립", description: "1997년부터 체육시설 바닥재를\n시공해 왔습니다." },
+    { value: `${projects.length.toLocaleString("ko-KR")}건`, label: "공개 시공실적", description: "학교와 지자체, 기업 현장의 실적을\n공개하고 있습니다." },
+    { value: `${products.length}종`, label: "종목별 바닥재", description: "테니스장부터 육상트랙, 실내체육관까지 다룹니다." },
+    { value: `${courts.length}곳`, label: "운영 테니스장", description: "하드코트와 인조잔디 코트를 갖춘\n테니스장을 운영합니다." },
   ];
 
   return (
@@ -50,72 +108,37 @@ export default async function Home() {
       <OrganizationJsonLd />
       <Hero heading={`${SITE.name}, 체육시설 바닥재 시공과 테니스장 운영`} slides={slides} />
 
-      <section className="py-20 md:py-32">
+      <section className="py-20 md:py-28">
         <Container>
-          <h2 className="text-3xl leading-tight font-bold tracking-tight md:text-[56px]">
-            코트를 만드는 일,<br />코트를 운영하는 일
-          </h2>
-          <div className="mt-12 grid gap-14 md:mt-16 md:grid-cols-12 md:gap-x-10">
-            <div className="md:col-span-7">
-              <div className="relative aspect-4/3 overflow-hidden">
-                <Image src="/images/projects/455_1.webp" alt="관람석에서 내려다본 구미 금오테니스장의 파란색 코트" fill sizes="(min-width: 1360px) 740px, (min-width: 768px) 58vw, 100vw" className="object-cover" />
-              </div>
-              <h3 className="mt-7 text-2xl font-bold md:text-3xl">체육시설 바닥재 시공</h3>
-              <p className="mt-3 max-w-xl leading-relaxed text-muted md:text-lg">
-                학교와 지자체, 기업의 체육시설 바닥을 시공합니다. 지금까지의 시공실적 {projects.length.toLocaleString("ko-KR")}건을 공개하고 있습니다.
-              </p>
-              <Link href="/projects" className="mt-4 inline-flex min-h-11 items-center font-semibold text-court underline underline-offset-4 hover:text-navy">시공실적 전체 보기</Link>
-            </div>
-            <div className="md:col-span-5 md:pt-40">
-              <div className="relative aspect-4/5 overflow-hidden">
-                <Image src="/images/site/courts-two.webp" alt="" fill sizes="(min-width: 1360px) 520px, (min-width: 768px) 42vw, 100vw" className="object-cover" />
-              </div>
-              <h3 className="mt-7 text-2xl font-bold md:text-3xl">테니스장 운영</h3>
-              <p className="mt-3 leading-relaxed text-muted md:text-lg">
-                하드코트와 인조잔디 코트를 갖춘 테니스장 {courts.length}곳을 운영합니다.
-              </p>
-              <Link href="/courts" className="mt-4 inline-flex min-h-11 items-center font-semibold text-court underline underline-offset-4 hover:text-navy">운영 테니스장 보기</Link>
-            </div>
-          </div>
+          <SectionHead
+            eyebrow="Solutions & Lineup"
+            title="종목별 바닥재 라인업"
+            description={"테니스장, 육상트랙, 인조잔디부터 실내체육관까지.\n사용할 종목과 환경에 맞는 바닥재를 고르세요."}
+          />
+          <SolutionCards />
         </Container>
       </section>
 
-      <section className="border-t border-line py-20 md:py-32">
+      <section className="bg-navy-deep py-20 text-white md:py-28">
         <Container>
-          <SectionTitle title="어떤 시설을 준비하고 계신가요" className="mb-10 md:mb-16" />
-          <ProductMosaic />
+          <SectionHead dark eyebrow="Why Chun-ki" title="숫자로 보는 천기산업개발" description="코트를 시공하고, 직접 운영하며 쌓아 온 기록입니다." />
+          <ul className="grid gap-px border border-court-light/20 bg-court-light/20 sm:grid-cols-2 lg:grid-cols-4">
+            {stats.map((s) => (
+              <li key={s.label} className="bg-navy-deep p-7 md:p-9">
+                <p className="text-4xl font-bold tracking-tight text-court-light tabular-nums md:text-5xl">{s.value}</p>
+                <p className="mt-4 text-base font-semibold md:text-lg">{s.label}</p>
+                <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-white/70">{s.description}</p>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
-      {projects.some((p) => p.images.length > 0) && (
-        <section className="bg-mist py-20 md:py-32">
+      {tabs[0].items.length > 0 && (
+        <section className="py-20 md:py-28">
           <Container>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-16">
-              <SectionTitle title="현장이 보여주는 실적" />
-              <ButtonLink href="/projects" variant="outline">시공실적 전체 보기</ButtonLink>
-            </div>
-            <FeaturedProjects projects={projects} />
-          </Container>
-        </section>
-      )}
-
-      {courts.length > 0 && (
-        <section className="bg-navy-deep py-20 text-white md:py-32">
-          <Container className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-20">
-            <div>
-              <h2 className="text-3xl leading-tight font-bold tracking-tight md:text-[44px]">오늘은 어느<br />코트에서 칠까요</h2>
-              <p className="mt-5 leading-relaxed text-white/80 md:text-lg">예약 방법과 주차 여부는 테니스장 안내에서 확인할 수 있습니다.</p>
-              <ButtonLink href="/courts" variant="white" className="mt-8">테니스장 안내</ButtonLink>
-            </div>
-            <ul className="border-t border-white/40">
-              {courts.map((court) => (
-                <li key={court.id} className="grid gap-x-6 gap-y-1 border-b border-white/15 py-5 md:grid-cols-[1.3fr_1fr_1fr] md:items-baseline">
-                  <h3 className="text-lg font-bold">{court.name}</h3>
-                  <p className="text-[15px] text-white/80">{court.surface}</p>
-                  <p className="text-[15px] text-white/80">{court.hours}</p>
-                </li>
-              ))}
-            </ul>
+            <SectionHead eyebrow="Featured Projects" title="현장이 보여주는 실적" description="전국 학교와 지자체, 기업의 체육시설 현장입니다." />
+            <ProjectShowcase tabs={tabs} />
           </Container>
         </section>
       )}
@@ -123,10 +146,11 @@ export default async function Home() {
       {notices.length > 0 && (
         <section className="py-20 md:py-28">
           <Container>
-            <div className="mb-8 flex items-end justify-between gap-6">
-              <SectionTitle title="공지사항" />
-              <Link href="/notices" className="inline-flex min-h-11 items-center font-semibold text-court underline underline-offset-4 hover:text-navy">전체 보기</Link>
-            </div>
+            <SectionHead
+              eyebrow="Notice"
+              title="공지사항"
+              action={<Link href="/notices" className="inline-flex min-h-11 items-center font-semibold text-court underline underline-offset-4 hover:text-navy">전체 보기</Link>}
+            />
             <ul className="border-t border-ink">
               {notices.slice(0, 3).map((notice) => (
                 <li key={notice.id} className="border-b border-line">
@@ -141,18 +165,45 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="bg-court py-16 text-white md:py-24">
-        <Container className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
-          <div>
-            <h2 className="text-3xl leading-tight font-bold tracking-tight md:text-[44px]">시공을 계획하고 계신가요</h2>
-            <p className="mt-4 text-base leading-relaxed md:text-lg">시설 종류와 위치, 대략의 면적을 알려주시면 상담이 빨라집니다.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-            <a href={`tel:${SITE.tel}`} className="inline-flex min-h-11 items-center text-2xl font-bold hover:underline">{SITE.tel}</a>
-            <ButtonLink href="/contact" variant="white">문의하기</ButtonLink>
+      <section className="bg-mist py-20 md:py-28">
+        <Container>
+          <SectionHead eyebrow="Process" title="시공은 이렇게 진행됩니다" />
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {PROCESS.map((step, i) => (
+              <li key={step.title} className="border border-line bg-white p-6 transition-colors hover:border-court">
+                <p className="text-[13px] font-bold tracking-wider text-court">STEP {String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-3 text-lg font-bold text-navy">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{step.description}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-14 flex flex-col justify-between gap-8 border-l-4 border-court-light bg-linear-to-r from-navy to-court px-6 py-10 text-white md:flex-row md:items-center md:px-12 md:py-14">
+            <div>
+              <h2 className="text-2xl leading-tight font-bold tracking-tight md:text-[32px]">시공 상담, 지금 바로 문의하세요</h2>
+              <p className="mt-3 leading-relaxed text-white/85 md:text-lg">시설 종류와 위치, 대략의 면적을 알려주시면 상담이 빨라집니다.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+              <a href={`tel:${SITE.tel}`} className="inline-flex min-h-11 items-center text-2xl font-bold hover:underline">{SITE.tel}</a>
+              <ButtonLink href="/contact" variant="white">문의하기</ButtonLink>
+            </div>
           </div>
         </Container>
       </section>
+
+      {courts.length > 0 && (
+        <section className="border-b border-white/10 bg-navy py-20 text-white md:py-28">
+          <Container className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-20">
+            <div>
+              <p className="text-xs font-bold tracking-[0.2em] text-court-light uppercase md:text-[13px]">Tennis Courts</p>
+              <h2 className="mt-3 text-3xl leading-tight font-bold tracking-tight md:text-[42px]">직접 운영하는<br />테니스장 {courts.length}곳</h2>
+              <p className="mt-5 leading-relaxed text-white/75 md:text-lg">예약 방법과 주차 여부는<br />테니스장 안내에서 확인할 수 있습니다.</p>
+              <ButtonLink href="/courts" variant="white" className="mt-8">테니스장 안내</ButtonLink>
+            </div>
+            <CourtList courts={courts} />
+          </Container>
+        </section>
+      )}
     </>
   );
 }

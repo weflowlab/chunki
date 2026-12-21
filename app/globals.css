@@ -44,6 +44,26 @@ body {
   }
 }
 
+/* 메인 히어로 슬라이드 진행 바 */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 메인 테니스장 미리보기의 원형 진행 표시 (--ring-c: 원 둘레) */
+@keyframes court-ring {
+  from {
+    stroke-dashoffset: var(--ring-c);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

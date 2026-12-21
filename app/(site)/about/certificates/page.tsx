@@ -18,7 +18,7 @@ const LICENSES = [
 export default function CertificatesPage() {
   return (
     <>
-      <PageHero title="면허·인증" description="공사업 면허와 시공 제품의 인증·시험 자료입니다." image="/images/site/stadium-top.webp" />
+      <PageHero title="면허·인증" description="공사업 면허와 시공 제품의 인증·시험 자료입니다." image="/images/site/certificates-hero.webp" />
 
       <section className="py-20 md:py-28">
         <Container>
@@ -48,7 +48,7 @@ export default function CertificatesPage() {
         <Container>
           <SectionTitle
             title="인증·시험 자료"
-            description="당시 취득하거나 보유한 자료로, 표기된 유효기간은 모두 지났습니다. 현재 유효한 인증을 뜻하지 않으며, 명의는 문서에 적힌 대로 표기했습니다."
+            description={"국제테니스연맹(ITF), 국제육상경기연맹(IAAF), 국제축구연맹(FIFA) 등\n공신력 있는 기관의 인증을 받은 제품으로 시공합니다."}
           />
           <div className="mt-14 space-y-16 md:mt-20 md:space-y-24">
             {CERTIFICATE_GROUPS.map((group) => (

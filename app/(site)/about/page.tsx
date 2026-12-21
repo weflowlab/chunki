@@ -34,15 +34,18 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHero title="회사소개" description="1997년부터 체육시설의 바닥을 시공해 왔습니다." image="/images/site/stadium.webp" />
+      <PageHero title="회사소개" description="1997년부터 체육시설의 바닥을 시공해 왔습니다." image="/images/site/about-hero.webp" imagePosition="center 40%" />
 
       <section className="py-20 md:py-32">
         <Container className="grid gap-12 lg:grid-cols-12 lg:gap-x-10">
           <h2 className="text-3xl leading-tight font-bold tracking-tight md:text-[44px] lg:col-span-7">
             안정된 기술력과 경험으로<br />체육시설의 기반을 다집니다
           </h2>
-          <div className="relative aspect-4/3 self-start overflow-hidden lg:col-span-5 lg:row-span-2">
-            <Image src="/images/projects/400_1.webp" alt="강원대학교 교수테니스장의 파란색 코트" fill sizes="(min-width: 1360px) 520px, (min-width: 1024px) 40vw, 100vw" className="object-cover" />
+          {/* 넓은 화면에서는 스크롤을 따라 내려와 인사말 마지막 줄(회사명)에서 멈춘다. */}
+          <div className="lg:col-span-5 lg:row-span-2">
+            <div className="relative aspect-4/3 overflow-hidden lg:sticky lg:top-28">
+              <Image src="/images/site/about-intro.webp" alt="인하대학교 테니스장의 파란색 하드코트와 관리동" fill sizes="(min-width: 1360px) 520px, (min-width: 1024px) 40vw, 100vw" className="object-cover object-[center_58%]" />
+            </div>
           </div>
           <div className="max-w-2xl space-y-6 text-[17px] leading-[1.85] lg:col-span-7">
             <p>천기산업개발을 찾아주신 여러분께 감사드립니다.</p>
@@ -81,9 +84,11 @@ export default async function AboutPage() {
               </li>
             ))}
           </ol>
-          <div className="mt-16 flex flex-wrap gap-3 border-t border-line pt-10">
-            <ButtonLink href="/about/certificates">면허·인증 보기</ButtonLink>
-            <ButtonLink href="/about/location" variant="outline">오시는길</ButtonLink>
+          <div className="mt-16 border-t border-line pt-10">
+            <div className="grid w-fit grid-cols-2 gap-3">
+              <ButtonLink href="/about/certificates">면허·인증 보기</ButtonLink>
+              <ButtonLink href="/about/location" variant="outline">오시는길</ButtonLink>
+            </div>
           </div>
         </Container>
       </section>

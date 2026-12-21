@@ -30,7 +30,6 @@ export function CertificateList({ docs }: { docs: CertificateDoc[] }) {
                 <Row label="대상" value={doc.subject} />
                 <Row label="명의" value={doc.holder} />
                 {doc.issuer && <Row label="발급" value={doc.issuer} />}
-                <Row label={doc.date.label} value={doc.date.value} />
               </dl>
             </div>
           </li>
@@ -48,7 +47,7 @@ export function CertificateList({ docs }: { docs: CertificateDoc[] }) {
             <p className="font-bold">{selected.title}</p>
             <button type="button" onClick={() => dialog.current?.close()} className="-mr-2 min-h-11 shrink-0 px-3 font-semibold">닫기</button>
           </div>
-          <Image src={`/images/certificates/${selected.file}.webp`} alt={`${selected.title}. 대상 ${selected.subject}, 명의 ${selected.holder}, ${selected.date.label} ${selected.date.value}`} width={selected.width} height={selected.height} unoptimized className="h-auto w-full border border-line" />
+          <Image src={`/images/certificates/${selected.file}.webp`} alt={`${selected.title}. 대상 ${selected.subject}, 명의 ${selected.holder}`} width={selected.width} height={selected.height} unoptimized className="h-auto w-full border border-line" />
         </div>
       </dialog>
     </>

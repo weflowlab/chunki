@@ -1,3 +1,6 @@
 - site/net, court-top, courts-aerial, courts-two, stadium, stadium-top: Pexels (6265592, 9093874, 13425628, 30760348, 30011221, 15397232) — Pexels License
 - site/gymnasium: WordPress Photo Directory (CC0)
 - projects/*: 기존 chun-ki.com 시공실적 게시판의 현장 사진
+- courts/*: 고객 제공 운영 테니스장 사진 (인하대학교, 현저, 가좌, 홍은)
+- site/hero-stadium-court, hero-courts-aerial, hero-track: 고객 측 리뉴얼 시안(guidezip) 제공 이미지
+- site/about-hero, about-intro, certificates-hero: 고객 제공 인하대학교 테니스장 사진

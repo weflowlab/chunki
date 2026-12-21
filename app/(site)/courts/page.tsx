@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CourtDirectory } from "@/components/courts/court-directory";
+import { CourtFocus } from "@/components/courts/court-focus";
 import { buttonClass, Container, PageHero, SectionTitle } from "@/components/ui";
 import { getCourts } from "@/lib/data";
 import { SITE } from "@/lib/site";
@@ -19,6 +20,7 @@ export default async function CourtsPage() {
         <SectionTitle title="구장별 이용 안내" description="예약 가능 여부와 이용 요금은 각 구장에 전화로 확인해 주세요." />
         <div className="mt-10 md:mt-14">
           <CourtDirectory courts={courts} />
+          <CourtFocus />
         </div>
       </Container>
       <section className="bg-mist">

@@ -13,7 +13,8 @@ export function slidesOf(projects: ProjectItem[]): Slide[] {
 const navButton = "flex min-h-12 items-center border border-white/50 px-6 text-[15px] font-semibold hover:bg-white hover:text-navy-deep";
 
 /** index가 null이 아니면 열린다. 포커스 가두기와 Esc 닫기는 dialog 기본 동작을 쓴다. */
-export function Lightbox({ slides, index, onChange }: { slides: Slide[]; index: number | null; onChange: (index: number | null) => void }) {
+/** noun: 화면 읽기용 이름과 사진 대체 텍스트에 쓰는 말 (기본 "시공 사진") */
+export function Lightbox({ slides, index, onChange, noun = "시공 사진" }: { slides: Slide[]; index: number | null; onChange: (index: number | null) => void; noun?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const slide = index === null ? undefined : slides[index];
   const open = Boolean(slide);
@@ -32,7 +33,7 @@ export function Lightbox({ slides, index, onChange }: { slides: Slide[]; index: 
   return (
     <dialog
       ref={dialog}
-      aria-label="시공 사진 크게 보기"
+      aria-label={`${noun} 크게 보기`}
       onClose={() => onChange(null)}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") move(-1);
@@ -51,7 +52,7 @@ export function Lightbox({ slides, index, onChange }: { slides: Slide[]; index: 
             <Image
               key={slide.src}
               src={slide.src}
-              alt={`${slide.project.title} 시공 사진 ${slide.order}`}
+              alt={`${slide.project.title} ${noun} ${slide.order}`}
               width={1600}
               height={1200}
               unoptimized

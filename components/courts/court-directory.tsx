@@ -1,8 +1,11 @@
 import { buttonClass } from "@/components/ui";
 import type { Court } from "@/data/courts";
+import { CourtPhoto } from "./court-photo";
 
 const PHONE = /^0\d{1,2}-?\d{3,4}-?\d{4}$/;
 const link = "font-semibold text-court underline underline-offset-4";
+/** 메인 화면에서 구장을 눌러 들어왔을 때 잠시 강조 (CourtFocus가 data-highlight를 붙임) */
+const highlight = "transition-colors duration-700 data-highlight:bg-court-light/15";
 const mapUrl = (name: string) => `https://map.naver.com/p/search/${encodeURIComponent(name)}`;
 
 function Booking({ value }: { value: string }) {
@@ -36,17 +39,19 @@ export function CourtDirectory({ courts }: { courts: Court[] }) {
         <caption className="sr-only">운영 테니스장별 코트, 운영시간, 예약 방법, 주차, 문의 전화</caption>
         <thead>
           <tr className="border-b border-line text-[15px] text-muted">
-            <th scope="col" className="w-[25%] py-4 pr-6 font-semibold">테니스장</th>
-            <th scope="col" className="w-[15%] py-4 pr-6 font-semibold">코트</th>
-            <th scope="col" className="w-[17%] py-4 pr-6 font-semibold">운영시간</th>
-            <th scope="col" className="w-[16%] py-4 pr-6 font-semibold">예약</th>
+            <th scope="col" className="w-[200px] py-4 pr-6 font-semibold"><span className="sr-only">사진</span></th>
+            <th scope="col" className="w-[20%] py-4 pr-6 font-semibold">테니스장</th>
+            <th scope="col" className="w-[13%] py-4 pr-6 font-semibold">코트</th>
+            <th scope="col" className="w-[15%] py-4 pr-6 font-semibold">운영시간</th>
+            <th scope="col" className="w-[14%] py-4 pr-6 font-semibold">예약</th>
             <th scope="col" className="py-4 pr-4 font-semibold">주차</th>
             <th scope="col" className="w-[150px] py-4 font-semibold">문의 전화</th>
           </tr>
         </thead>
         <tbody>
           {courts.map((c) => (
-            <tr key={c.id} className="border-b border-line align-top leading-relaxed">
+            <tr key={c.id} data-court={c.id} className={`border-b border-line align-top leading-relaxed ${highlight}`}>
+              <td className="py-6 pr-6"><CourtPhoto court={c} sizes="176px" /></td>
               <th scope="row" className="py-6 pr-6">
                 <span className="block text-xl leading-snug font-bold">{c.name}</span>
                 <MapLink name={c.name} />
@@ -66,7 +71,8 @@ export function CourtDirectory({ courts }: { courts: Court[] }) {
       {/* 좁은 화면: 구장별로 읽고 바로 전화 */}
       <ul className="border-t-2 border-ink md:grid md:grid-cols-2 md:gap-x-10 lg:hidden">
         {courts.map((c) => (
-          <li key={c.id} className="flex flex-col border-b border-line py-8">
+          <li key={c.id} data-court={c.id} className={`flex flex-col border-b border-line py-8 ${highlight}`}>
+            <div className="mb-5"><CourtPhoto court={c} sizes="(min-width: 768px) 50vw, 100vw" /></div>
             <h3 className="text-2xl leading-snug font-bold">{c.name}</h3>
             <dl className="mt-4 mb-5 grid grid-cols-[72px_1fr] gap-y-2 leading-relaxed">
               <dt className="text-muted">코트</dt><dd><Parts value={c.surface} /></dd>
