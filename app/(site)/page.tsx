@@ -20,28 +20,17 @@ export const metadata: Metadata = {
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" });
 
-/** '전체' 탭에서 먼저 보여줄 대표 실적과 사용할 사진 순서. 없으면 사진이 있는 최신 실적으로 채운다. */
-const PICKS = [
-  { id: 485, photo: 1 },
-  { id: 416, photo: 1 },
-  { id: 484, photo: 0 },
-  { id: 470, photo: 0 },
-];
 const PER_TAB = 6;
 const CATEGORY_TABS = 4;
 
-function toItem(p: PublicProject, photo = 0): ShowcaseItem {
-  return { id: p.id, title: p.title, category: p.category, client: p.client ?? "", year: p.year ?? null, src: p.images[photo] ?? p.images[0] };
+function toItem(p: PublicProject): ShowcaseItem {
+  return { id: p.id, title: p.title, category: p.category, client: p.client ?? "", year: p.year ?? null, src: p.images[0] };
 }
 
 function showcaseTabs(projects: PublicProject[]): ShowcaseTab[] {
   const withPhoto = projects.filter((p) => p.images.length > 0);
-  const picked = PICKS.flatMap(({ id, photo }) => {
-    const p = withPhoto.find((x) => x.id === id);
-    return p ? [toItem(p, photo)] : [];
-  });
-  const rest = withPhoto.filter((p) => !picked.some((x) => x.id === p.id)).map((p) => toItem(p));
-  const all = [...picked, ...rest].slice(0, PER_TAB);
+  // 사진이 있는 실적을 최신 순(공사 연도, 같은 해면 나중 등록 순)으로 보여 준다.
+  const all = withPhoto.slice(0, PER_TAB).map(toItem);
 
   const counts = new Map<string, number>();
   for (const p of withPhoto) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
@@ -52,7 +41,7 @@ function showcaseTabs(projects: PublicProject[]): ShowcaseTab[] {
     ...categories.map((c) => ({
       label: c,
       href: `/projects?category=${encodeURIComponent(c)}`,
-      items: withPhoto.filter((p) => p.category === c).slice(0, PER_TAB).map((p) => toItem(p)),
+      items: withPhoto.filter((p) => p.category === c).slice(0, PER_TAB).map(toItem),
     })),
   ];
 }
