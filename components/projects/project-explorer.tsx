@@ -118,7 +118,7 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
     <>
       <section aria-label="시공실적 검색" className="border-b border-line">
         <Container className="pt-8 pb-6 md:pt-12 md:pb-8">
-          <div role="group" aria-label="종류" className="-mx-5 flex gap-x-6 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:gap-x-8 md:px-0">
+          <div role="group" aria-label="종류" className="-mx-5 flex gap-x-6 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 lg:justify-between lg:gap-x-4 [&::-webkit-scrollbar]:hidden">
             {[["", projects.length] as [string, number], ...categories].map(([name, count]) => (
               <button
                 key={name}
@@ -138,11 +138,14 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
             </div>
             <div>
               <label htmlFor="project-year" className="sr-only">연도</label>
-              <select id="project-year" value={filters.year} onChange={(e) => update({ year: e.target.value })} className="h-13 w-full border border-[#858ba0] bg-white px-3 text-base">
-                <option value="">모든 연도</option>
-                {years.map((y) => <option key={y} value={y}>{y}년</option>)}
-                {hasNoYear && <option value={NO_YEAR}>연도 미상</option>}
-              </select>
+              <div className="relative">
+                <select id="project-year" value={filters.year} onChange={(e) => update({ year: e.target.value })} className="h-13 w-full cursor-pointer appearance-none border border-[#858ba0] bg-white pr-11 pl-4 text-base transition-colors hover:border-navy focus:border-navy">
+                  <option value="">모든 연도</option>
+                  {years.map((y) => <option key={y} value={y}>{y}년</option>)}
+                  {hasNoYear && <option value={NO_YEAR}>연도 미상</option>}
+                </select>
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 fill-none stroke-current stroke-[1.75] text-navy [stroke-linecap:round] [stroke-linejoin:round]"><path d="m4 6 4 4 4-4" /></svg>
+              </div>
             </div>
             <label className="flex min-h-13 cursor-pointer items-center gap-3 text-base font-medium lg:ml-4">
               <input type="checkbox" checked={filters.photo} onChange={(e) => update({ photo: e.target.checked })} className="size-5 accent-navy" />
@@ -156,7 +159,6 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
         <div className="flex min-h-11 flex-wrap items-center gap-x-5">
           <p aria-live="polite" className="text-[17px]">
             {filtered ? "조건에 맞는 실적" : "전체 실적"} <strong className="text-navy tabular-nums">{total}건</strong>
-            {!filters.photo && photos.length > 0 && rows.length > 0 && <span className="text-muted"> (사진 있는 현장 {photos.length}건)</span>}
           </p>
           {filtered && <button type="button" onClick={reset} className="min-h-11 text-[15px] font-semibold text-court underline underline-offset-4">조건 초기화</button>}
         </div>

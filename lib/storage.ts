@@ -22,10 +22,11 @@ const prefix = configured ? `${endpoint}/${bucket}/` : null;
 
 export const storageReady = () => client !== null;
 
-/** 우리 버킷에 있는 사진 주소인지 */
-export const isStoredUrl = (url: string) => prefix !== null && url.startsWith(prefix + "projects/");
+/** 우리 버킷에 있는 사진(projects/)·자료실 파일(files/) 주소인지 */
+export const isStoredUrl = (url: string) => prefix !== null && (url.startsWith(prefix + "projects/") || url.startsWith(prefix + "files/"));
+export const isStoredFileUrl = (url: string) => prefix !== null && url.startsWith(prefix + "files/");
 
-/** 브라우저가 사진 한 장을 바로 올릴 수 있는 5분짜리 주소와, 올린 뒤의 공개 주소 */
+/** 브라우저가 사진이나 파일 하나를 바로 올릴 수 있는 5분짜리 주소와, 올린 뒤의 공개 주소 */
 export async function presignUpload(key: string, contentType: string, size: number) {
   if (!client) throw new Error("storage not configured");
   const command = new PutObjectCommand({

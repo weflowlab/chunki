@@ -19,12 +19,12 @@ export async function submitInquiry(formData: FormData): Promise<FormState> {
   if (formData.get("contact_url")) return failed;
   if (!db) return failed;
 
-  const { name, phone, email, category, message } = parsed.data;
+  const { name, phone, category, message } = parsed.data;
   try {
     if (!(await takeAttempt("contact"))) {
       return { ok: false, message: `짧은 시간에 여러 번 접수되었습니다. 잠시 후 다시 보내시거나 ${SITE.tel}로 전화해 주세요.` };
     }
-    await db.insert(inquiries).values({ name, phone, email, category, message });
+    await db.insert(inquiries).values({ name, phone, category, message });
   } catch (error) {
     logError("inquiry", error);
     return failed;

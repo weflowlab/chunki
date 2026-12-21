@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { listProjects, pageNumber, PAGE_SIZE } from "@/components/admin/data";
 import { DeleteButton } from "@/components/admin/row-actions";
 import { AdminHeading, editClass, Empty, Loaded, Loading, Pagination, rowClass } from "@/components/admin/ui";
-import { inputClass } from "@/components/contact/field";
+import { inputClass } from "@/components/contact/field-styles";
 import { buttonClass } from "@/components/ui";
 import { deleteProject } from "@/lib/actions/admin";
 
@@ -30,7 +30,7 @@ async function Projects({ searchParams }: { searchParams: PageProps<"/admin/proj
           <Form action="/admin/projects" role="search" className="mb-5 flex gap-2">
             <label htmlFor="project-search" className="sr-only">시공실적 검색</label>
             <input key={q} id="project-search" type="search" name="q" defaultValue={q} maxLength={100} placeholder="공사명, 발주처, 분야, 연도" className={`${inputClass} min-w-0 flex-1`} />
-            <button type="submit" className={buttonClass("primary", "shrink-0 px-5")}>검색</button>
+            <button type="submit" className={buttonClass("primary", "min-w-32 shrink-0")}>검색</button>
           </Form>
           <p className="mb-3 flex min-h-11 items-center gap-4 text-[15px]">
             {q ? `“${q}” 검색 결과 ${total}건` : `전체 ${total}건`}

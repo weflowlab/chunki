@@ -64,6 +64,27 @@ body {
   }
 }
 
+/*
+ * 얇고 항상 보이는 스크롤바 (헤더 드롭다운). macOS는 기본 스크롤바를 숨기므로
+ * ::-webkit-scrollbar를 직접 그려 늘 보이게 한다. Chrome은 scrollbar-width를 쓰면
+ * 이 스타일을 무시하므로, 그 속성은 ::-webkit-scrollbar를 모르는 브라우저(Firefox)에만 준다.
+ */
+.thin-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: var(--color-mist);
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-court);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-court) var(--color-mist);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

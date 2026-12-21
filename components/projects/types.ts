@@ -1,4 +1,5 @@
 import type { PublicProject } from "@/lib/data";
+import { formatPeriod } from "@/lib/period";
 
 /** 브라우저로 보내는 필드. 빈 값은 빼서 전송량을 줄인다. */
 export type ProjectItem = {
@@ -18,7 +19,8 @@ export function toProjectItem({ id, title, category, year, client, period, image
     category,
     ...(year !== null && { year }),
     ...(client && { client }),
-    ...(period && { period }),
+    ...(period && { period: formatPeriod(period) }),
     ...(images.length > 0 && { images }),
   };
 }
+

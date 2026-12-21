@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ButtonLink, buttonClass, Container, PageHero } from "@/components/ui";
+import { CtaBanner } from "@/components/cta-banner";
+import { buttonClass, Container, PageHero } from "@/components/ui";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -47,13 +48,7 @@ export default function LocationPage() {
             </div>
           </dl>
 
-          <div className="mt-14 flex flex-col justify-between gap-8 border-l-4 border-court-light bg-linear-to-r from-navy to-court px-6 py-10 text-white md:flex-row md:items-center md:px-12 md:py-14">
-            <div>
-              <h2 className="text-2xl leading-tight font-bold tracking-tight md:text-[32px]">방문 상담을 원하시나요?</h2>
-              <p className="mt-3 leading-relaxed text-white/85 md:text-lg">방문 일정을 남겨 주시면 확인 후 연락드립니다.</p>
-            </div>
-            <ButtonLink href="/contact" variant="white" className="shrink-0 self-start md:self-auto">방문 일정 문의하기</ButtonLink>
-          </div>
+          <CtaBanner className="mt-14" title="방문 상담을 원하시나요?" description="방문 일정을 남겨 주시면 확인 후 연락드립니다." label="방문 일정 문의하기" shortLabel="문의하기" />
         </Container>
       </section>
     </>

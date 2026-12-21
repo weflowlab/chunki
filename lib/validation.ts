@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatPeriod } from "./period";
 
 /** 브라우저와 서버가 함께 쓰는 입력 규칙. 비밀값을 넣지 않는다. */
 
@@ -10,12 +11,19 @@ export const PROJECT_CATEGORIES = [
   "다용도탄성바닥재", "우레탄", "육상경기장", "기타",
 ] as const;
 
-export const MAX_PROJECT_IMAGES = 10;
+export const MAX_PROJECT_IMAGES = 5;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const FILE_TYPES = ["application/pdf"];
+export const MAX_FILE_BYTES = 30 * 1024 * 1024;
 
+/** 받침이 있으면 "을", 없으면 "를" (예: 이름을, 연락처를) */
+const objectParticle = (word: string) => {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code < 11172 && code % 28 === 0 ? "를" : "을";
+};
 const text = (label: string, max: number) =>
-  z.string().trim().min(1, `${label} 항목을 입력해 주세요.`).max(max, `${max}자 이내로 입력해 주세요.`);
+  z.string().trim().min(1, `${label}${objectParticle(label)} 입력해 주세요.`).max(max, `${max}자 이내로 입력해 주세요.`);
 const optionalText = (max: number) => z.string().trim().max(max, `${max}자 이내로 입력해 주세요.`).default("");
 const longText = (label: string, max: number) =>
   z.string().transform((v) => v.replace(/\r\n?/g, "\n")).pipe(text(label, max));
@@ -33,11 +41,11 @@ export const inquirySchema = z.object({
   phone: z
     .string()
     .trim()
+    .min(1, "연락처를 입력해 주세요.")
     .regex(/^[\d+\-() .]{8,20}$/, "연락처를 숫자로 정확히 입력해 주세요.")
     .refine((v) => v.replace(/\D/g, "").length >= 8, "연락처를 숫자로 정확히 입력해 주세요."),
-  email: z.union([z.literal(""), z.email("이메일 주소를 확인해 주세요.").max(200)], "이메일 주소를 확인해 주세요."),
   category: z.enum(INQUIRY_CATEGORIES, "문의 분야를 선택해 주세요."),
-  message: longText("문의 내용", 3000),
+  message: z.string().transform((v) => v.replace(/\r\n?/g, "\n").trim()).pipe(z.string().max(3000, "3000자 이내로 입력해 주세요.")),
   consent: z.literal("on", "개인정보 수집·이용에 동의해 주세요."),
 });
 
@@ -57,7 +65,7 @@ const imageUrl = z.string().max(500).refine(
 export const projectSchema = z.object({
   title: text("공사명", 150),
   client: optionalText(100),
-  period: optionalText(100),
+  period: optionalText(100).transform(formatPeriod),
   year: z
     .string()
     .trim()
@@ -69,11 +77,32 @@ export const projectSchema = z.object({
     .max(MAX_PROJECT_IMAGES, `사진은 ${MAX_PROJECT_IMAGES}장까지 등록할 수 있습니다.`),
 });
 
+/** 자료실 파일 주소: public 폴더의 기존 파일이거나 관리자 화면에서 올린 PDF(https). 저장소 주소 확인은 서버에서 한다. */
+const fileUrl = z.string().min(1, "파일을 올려 주세요.").max(500).refine(
+  (value) => /^\/files\/[\w/-]+\.pdf$/.test(value) || /^https:\/\/[^\s]+\/files\/[\w-]+\.pdf$/.test(value),
+  "사용할 수 없는 파일 주소입니다.",
+);
+
+export const downloadSchema = z.object({
+  title: text("제목", 100),
+  description: optionalText(300),
+  url: fileUrl,
+  fileName: z.string().trim().min(1, "파일을 올려 주세요.").max(200),
+  size: z.coerce.number().int().positive("파일을 올려 주세요.").max(MAX_FILE_BYTES),
+  pages: z
+    .string()
+    .trim()
+    .regex(/^(\d{1,4})?$/, "쪽수는 숫자로 입력해 주세요.")
+    .transform((v) => (v ? Number(v) : null)),
+  published: checkbox,
+});
+
 /** 입력 오류를 화면에 표시할 형태로 바꾼다. */
 export function invalid(error: z.ZodError): FormState {
   return {
     ok: false,
-    message: "입력한 내용을 확인해 주세요.",
+    // 오류는 각 입력칸 아래에만 표시한다.
+    message: "",
     errors: z.flattenError(error).fieldErrors as Record<string, string[] | undefined>,
   };
 }

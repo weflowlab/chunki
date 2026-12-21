@@ -25,8 +25,30 @@ export const NAV: NavItem[] = [
       { label: "오시는길", href: "/about/location" },
     ],
   },
-  { label: "제품소개", href: "/products" },
+  {
+    label: "제품소개",
+    href: "/products",
+    // data/products.ts의 순서·이름과 맞춘다. 헤더가 클라이언트 컴포넌트라 제품 데이터 전체를 불러오지 않으려고 따로 적는다.
+    children: [
+      { label: "전체 제품", href: "/products" },
+      { label: "테니스장", href: "/products/tennis-court" },
+      { label: "인조잔디", href: "/products/artificial-turf" },
+      { label: "육상경기장", href: "/products/running-track" },
+      { label: "다목적구장 바닥재", href: "/products/multi-purpose" },
+      { label: "다용도 탄성바닥재", href: "/products/elastic-flooring" },
+      { label: "인라인스케이트장", href: "/products/inline-skate" },
+      { label: "실내바닥재", href: "/products/indoor-flooring" },
+      { label: "실내체육관", href: "/products/gymnasium" },
+    ],
+  },
   { label: "시공실적", href: "/projects" },
   { label: "테니스장 운영", href: "/courts" },
-  { label: "공지사항", href: "/notices" },
+  {
+    label: "고객지원",
+    href: "/notices",
+    children: [
+      { label: "공지사항", href: "/notices" },
+      { label: "자료실", href: "/downloads" },
+    ],
+  },
 ];

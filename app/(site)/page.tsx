@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CtaBanner } from "@/components/cta-banner";
 import { CourtList } from "@/components/home/court-list";
 import { Hero, type HeroSlide } from "@/components/home/hero";
 import { ProjectShowcase, type ShowcaseItem, type ShowcaseTab } from "@/components/home/project-showcase";
@@ -178,16 +179,7 @@ export default async function Home() {
             ))}
           </ol>
 
-          <div className="mt-14 flex flex-col justify-between gap-8 border-l-4 border-court-light bg-linear-to-r from-navy to-court px-6 py-10 text-white md:flex-row md:items-center md:px-12 md:py-14">
-            <div>
-              <h2 className="text-2xl leading-tight font-bold tracking-tight md:text-[32px]">시공 상담, 지금 바로 문의하세요</h2>
-              <p className="mt-3 leading-relaxed text-white/85 md:text-lg">시설 종류와 위치, 대략의 면적을 알려주시면 상담이 빨라집니다.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <a href={`tel:${SITE.tel}`} className="inline-flex min-h-11 items-center text-2xl font-bold hover:underline">{SITE.tel}</a>
-              <ButtonLink href="/contact" variant="white">문의하기</ButtonLink>
-            </div>
-          </div>
+          <CtaBanner className="mt-14" title="시공 상담, 지금 바로 문의하세요" description="시설 종류와 위치, 대략의 면적을 알려주시면 상담이 빨라집니다." />
         </Container>
       </section>
 

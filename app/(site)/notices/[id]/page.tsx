@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function NoticePage({ params }: Props) {
   return (
     <>
-      <PageHero title="공지사항" image="/images/site/court-top.webp" />
+      <PageHero title="공지사항" image="/images/site/support-balls.webp" />
       <Container className="py-16 md:py-24">
         <div className="mx-auto max-w-4xl">
           <Suspense fallback={<p role="status" className="min-h-80 text-muted">불러오는 중입니다.</p>}>

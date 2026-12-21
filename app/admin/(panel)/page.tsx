@@ -26,14 +26,14 @@ async function Inquiries({ searchParams }: { searchParams: PageProps<"/admin">["
         const tabs = [
           { key: null, label: "전체", n: newCount + doneCount },
           { key: "new", label: "새 문의", n: newCount },
-          { key: "done", label: "처리완료", n: doneCount },
+          { key: "done", label: "처리 완료", n: doneCount },
         ];
         const href = (s: string | null, p = 1) => `/admin?${new URLSearchParams({ ...(s && { status: s }), ...(p > 1 && { page: String(p) }) })}`;
         return (
           <>
-            <nav aria-label="문의 상태" className="mb-5 flex gap-2">
+            <nav aria-label="문의 상태" className="mb-5 grid w-fit auto-cols-fr grid-flow-col gap-2">
               {tabs.map((t) => (
-                <Link key={t.label} href={href(t.key)} aria-current={t.key === status ? "page" : undefined} className="inline-flex min-h-11 items-center border border-line bg-white px-4 text-[15px] font-semibold aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white">
+                <Link key={t.label} href={href(t.key)} aria-current={t.key === status ? "page" : undefined} className="inline-flex min-h-11 items-center justify-center border border-line bg-white px-4 text-[15px] font-semibold aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white">
                   {t.label} {t.n}
                 </Link>
               ))}
@@ -43,7 +43,7 @@ async function Inquiries({ searchParams }: { searchParams: PageProps<"/admin">["
                 {rows.map((q) => (
                   <li key={q.id} className="border border-line bg-white p-5 sm:p-7">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <Badge strong={q.status === "new"}>{q.status === "new" ? "새 문의" : "처리완료"}</Badge>
+                      <Badge strong={q.status === "new"}>{q.status === "new" ? "새 문의" : "처리 완료"}</Badge>
                       <h2 className="text-lg font-bold">{q.name}</h2>
                       <span className="text-[15px]">{q.category}</span>
                       <time dateTime={q.createdAt.toISOString()} className="text-sm text-muted sm:ml-auto">{formatDateTime(q.createdAt)}</time>

@@ -10,7 +10,8 @@ export function slidesOf(projects: ProjectItem[]): Slide[] {
   return projects.flatMap((project) => (project.images ?? []).map((src, i) => ({ project, src, order: i + 1 })));
 }
 
-const navButton = "flex min-h-12 items-center border border-white/50 px-6 text-[15px] font-semibold hover:bg-white hover:text-navy-deep";
+const navButton = "flex size-12 items-center justify-center border border-white/50 transition-colors hover:bg-white hover:text-navy-deep";
+const icon = "size-5 fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]";
 
 /** index가 null이 아니면 열린다. 포커스 가두기와 Esc 닫기는 dialog 기본 동작을 쓴다. */
 /** noun: 화면 읽기용 이름과 사진 대체 텍스트에 쓰는 말 (기본 "시공 사진") */
@@ -45,7 +46,9 @@ export function Lightbox({ slides, index, onChange, noun = "시공 사진" }: { 
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between px-5 py-3 md:px-10">
             <p className="text-sm text-white/80 tabular-nums">{index + 1} / {slides.length}</p>
-            <button type="button" autoFocus onClick={() => onChange(null)} className="-mr-3 min-h-11 px-3 text-base font-semibold hover:underline">닫기</button>
+            <button type="button" autoFocus onClick={() => onChange(null)} aria-label="닫기" className="-mr-3 flex size-11 items-center justify-center transition-opacity hover:opacity-70">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-current stroke-[1.75] [stroke-linecap:round]"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
           </div>
           <div className="flex min-h-0 flex-1 items-center justify-center px-5 md:px-10" onClick={(e) => e.target === e.currentTarget && onChange(null)}>
             {/* 원본이 작은 사진이 많아 원본 크기보다 늘리지 않는다. */}
@@ -68,9 +71,13 @@ export function Lightbox({ slides, index, onChange, noun = "시공 사진" }: { 
               </p>
             </div>
             {slides.length > 1 && (
-              <div className="grid shrink-0 grid-cols-2 gap-2 text-center">
-                <button type="button" onClick={() => move(-1)} className={`${navButton} justify-center`}>이전</button>
-                <button type="button" onClick={() => move(1)} className={`${navButton} justify-center`}>다음</button>
+              <div className="flex shrink-0 gap-2">
+                <button type="button" onClick={() => move(-1)} aria-label="이전 사진" className={navButton}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}><path d="m15 5-7 7 7 7" /></svg>
+                </button>
+                <button type="button" onClick={() => move(1)} aria-label="다음 사진" className={navButton}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}><path d="m9 5 7 7-7 7" /></svg>
+                </button>
               </div>
             )}
           </div>

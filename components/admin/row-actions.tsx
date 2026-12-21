@@ -57,7 +57,7 @@ export function StatusButton({ id, status }: { id: number; status: "new" | "done
   const next = status === "new" ? "done" : "new";
   return (
     <button type="button" disabled={pending} onClick={() => run(() => setInquiryStatus(id, next))} className={`${small} ${next === "done" ? "border-navy bg-navy text-white hover:bg-navy-deep" : "border-[#8a91a6] bg-white hover:bg-mist"}`}>
-      {pending ? "바꾸는 중" : next === "done" ? "처리완료로 바꾸기" : "새 문의로 되돌리기"}
+      {pending ? "바꾸는 중" : next === "done" ? "처리 완료로 표시" : "새 문의로 되돌리기"}
     </button>
   );
 }

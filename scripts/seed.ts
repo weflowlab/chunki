@@ -3,8 +3,9 @@ import { config } from "dotenv";
 import { neon } from "@neondatabase/serverless";
 import { count, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
+import { downloadsSeed } from "../data/downloads";
 import projectsSeed from "../data/projects.json";
-import { projects } from "../lib/db/schema";
+import { downloads, projects } from "../lib/db/schema";
 
 config({ path: ".env.local", quiet: true });
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL이 없습니다. .env.local을 확인하세요.");
@@ -20,5 +21,9 @@ async function main() {
     await db.execute(sql`select setval(pg_get_serial_sequence('projects','id'), (select max(id) from projects))`);
   }
   console.log(`시공실적 ${projectCount || projectsSeed.length}건`);
+
+  const [{ n: downloadCount }] = await db.select({ n: count() }).from(downloads);
+  if (downloadCount === 0) await db.insert(downloads).values(downloadsSeed);
+  console.log(`자료실 ${downloadCount || downloadsSeed.length}건`);
 }
 main();

@@ -24,7 +24,7 @@ export function useFormAction(
   );
 
   useEffect(() => {
-    if (!state.ok && state.message) {
+    if (!state.ok && (state.message || state.errors)) {
       (form.current?.querySelector<HTMLElement>("[aria-invalid=true]") ?? form.current?.querySelector<HTMLElement>("[role=alert]"))?.focus();
     }
   }, [state]);

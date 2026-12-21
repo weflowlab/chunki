@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * 주소의 #court-3 같은 값을 읽어 해당 구장으로 스크롤하고 잠시 강조한다.
- * 넓은 화면(표)과 좁은 화면(목록)에 같은 구장이 두 번 그려지므로 id 대신 data-court로 찾고, 보이는 쪽을 고른다.
+ * 구장 목록은 data-court로 찾는다. 숨겨진 요소는 건너뛰고 화면에 보이는 것을 고른다.
  */
 export function CourtFocus() {
   useEffect(() => {

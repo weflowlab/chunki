@@ -51,7 +51,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       oldBoard("zboard", "result", "/projects"),
-      oldBoard("zboard", "pds", "/products", false),
+      oldBoard("zboard", "pds", "/downloads"),
       oldBoard("write", "request", "/contact"),
     ];
   },

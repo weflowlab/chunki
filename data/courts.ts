@@ -18,5 +18,5 @@ export const courts: Court[] = [
   { name: "동부도로사업소 테니스장(서울)", surface: "인조잔디 2면", hours: "06시~22시", booking: "서울공공예약", phone: "010-5488-9464", parking: "불가" },
   { name: "남부도로사업소 테니스장(서울)", surface: "인조잔디 2면", hours: "06시~22시", booking: "서울공공예약", phone: "010-5488-9464", parking: "불가" },
   { name: "가좌 테니스장", surface: "인조잔디 2면", hours: "06시~22시", booking: "서울공공예약", phone: "010-5488-9464", parking: "가능", images: ["/images/courts/gajwa.webp"] },
-  { name: "홍은 테니스장", surface: "인조잔디 2면", hours: "11시~21시", booking: "010-5488-9464", phone: "010-5488-9464", parking: "불가", images: ["/images/courts/hongeun.webp"] },
+  { name: "홍은 테니스장", surface: "인조잔디 2면", hours: "11시~21시", booking: "전화", phone: "010-5488-9464", parking: "불가", images: ["/images/courts/hongeun.webp"] },
 ].map((c, i) => ({ id: i + 1, ...c }));

@@ -15,7 +15,7 @@ export default async function ProjectsPage() {
   const projects = await getProjects();
   return (
     <>
-      <PageHero title="시공실적" description={`전국의 학교, 공공기관, 기업과 함께한 체육시설 공사 ${projects.length}건입니다.`} image="/images/site/court-top.webp" />
+      <PageHero title="시공실적" description={`전국의 학교, 공공기관, 기업과 함께한 체육시설 공사 ${projects.length}건입니다.`} image="/images/site/courts-aerial.webp" muted />
       <ProjectExplorer projects={projects.map(toProjectItem)} />
       <ContactBand title="비슷한 현장을 준비 중이신가요?" description="장소와 면적, 원하는 용도를 알려주시면 알맞은 바닥재와 시공 방법을 안내해 드립니다." />
     </>

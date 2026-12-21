@@ -4,3 +4,7 @@
 - courts/*: 고객 제공 운영 테니스장 사진 (인하대학교, 현저, 가좌, 홍은)
 - site/hero-stadium-court, hero-courts-aerial, hero-track: 고객 측 리뉴얼 시안(guidezip) 제공 이미지
 - site/about-hero, about-intro, certificates-hero: 고객 제공 인하대학교 테니스장 사진
+- products/artificial-turf/main, products/running-track/main: Openverse에서 CC0·퍼블릭 도메인 조건으로 받은 사진
+- site/support-balls, site/contact-net: Pexels (22931878, 20186408) — Pexels License, 채도·밝기를 조금 낮춰 사용
+- products/inline-skate/race-line, products/elastic-flooring/court-aerial, products/indoor-flooring/gym-floor: Pexels (40256470, 28908279, 40371849) — Pexels License, 잘라 쓰고 채도를 조금 낮춤
+- products/inline-skate/sanae: 기존 chun-ki.com의 사내초등학교 인라인경기장 사진

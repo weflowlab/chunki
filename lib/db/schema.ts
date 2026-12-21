@@ -22,6 +22,19 @@ export const projects = pgTable("projects", {
   createdAt,
 });
 
+/** 자료실 파일. url은 public 폴더 경로(/files/...)이거나 관리자가 올린 저장소 주소다. */
+export const downloads = pgTable("downloads", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  url: text("url").notNull(),
+  fileName: text("file_name").notNull(),
+  size: integer("size").notNull(),
+  pages: integer("pages"),
+  published: boolean("published").notNull().default(true),
+  createdAt,
+});
+
 export const inquiries = pgTable("inquiries", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -30,7 +43,7 @@ export const inquiries = pgTable("inquiries", {
   category: text("category").notNull(),
   message: text("message").notNull(),
   status: text("status").$type<"new" | "done">().notNull().default("new"),
-  /** 처리완료로 바꾼 시각. 개인정보처리방침에 따라 이때부터 1년 뒤 삭제한다. */
+  /** 처리 완료로 바꾼 시각. 개인정보처리방침에 따라 이때부터 1년 뒤 삭제한다. */
   completedAt: timestamp("completed_at", { withTimezone: true }),
   createdAt,
 });
@@ -45,3 +58,4 @@ export const attempts = pgTable(
 export type Notice = typeof notices.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Inquiry = typeof inquiries.$inferSelect;
+export type Download = typeof downloads.$inferSelect;

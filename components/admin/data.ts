@@ -3,7 +3,7 @@ import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { logError } from "@/lib/actions/log";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { inquiries, notices, projects } from "@/lib/db/schema";
+import { downloads, inquiries, notices, projects } from "@/lib/db/schema";
 import { storageReady } from "@/lib/storage";
 
 /** 관리자 화면 조회. 모든 함수가 세션을 먼저 확인하고, 캐시하지 않은 최신 값을 읽는다. */
@@ -63,6 +63,10 @@ export const listProjects = (query: string, page: number) =>
   });
 
 export const findProject = (id: number) => read(async (d) => (await d.select().from(projects).where(eq(projects.id, id)))[0] ?? null);
+
+export const listDownloads = () => read((d) => d.select().from(downloads).orderBy(desc(downloads.createdAt), desc(downloads.id)));
+
+export const findDownload = (id: number) => read(async (d) => (await d.select().from(downloads).where(eq(downloads.id, id)))[0] ?? null);
 
 /** 사진 저장소 연결 여부. */
 export async function canUploadPhotos(): Promise<boolean> {

@@ -25,68 +25,40 @@ function Parts({ value }: { value: string }) {
 
 function MapLink({ name }: { name: string }) {
   return (
-    <a href={mapUrl(name)} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex min-h-11 items-center text-[15px]`}>
-      네이버지도에서 찾기<span className="sr-only"> ({name}, 새 창)</span>
+    // 넓은 화면에서는 글자 밑줄이 사진 아래 끝에 딱 닿도록 아래로 붙이고, 밑줄을 테두리로 그린다.
+    <a href={mapUrl(name)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-court md:items-end">
+      <span className="border-b border-current pb-0.5 leading-tight">네이버지도에서 찾기</span><span className="sr-only"> ({name}, 새 창)</span>
     </a>
   );
 }
 
+/** 구장마다 왼쪽에 사진, 오른쪽에 이용 안내. 좁은 화면에서는 사진 아래로 내려간다. */
 export function CourtDirectory({ courts }: { courts: Court[] }) {
   return (
-    <>
-      {/* 넓은 화면: 항목별로 비교하는 표 */}
-      <table className="hidden w-full table-fixed border-t-2 border-ink text-left lg:table">
-        <caption className="sr-only">운영 테니스장별 코트, 운영시간, 예약 방법, 주차, 문의 전화</caption>
-        <thead>
-          <tr className="border-b border-line text-[15px] text-muted">
-            <th scope="col" className="w-[200px] py-4 pr-6 font-semibold"><span className="sr-only">사진</span></th>
-            <th scope="col" className="w-[20%] py-4 pr-6 font-semibold">테니스장</th>
-            <th scope="col" className="w-[13%] py-4 pr-6 font-semibold">코트</th>
-            <th scope="col" className="w-[15%] py-4 pr-6 font-semibold">운영시간</th>
-            <th scope="col" className="w-[14%] py-4 pr-6 font-semibold">예약</th>
-            <th scope="col" className="py-4 pr-4 font-semibold">주차</th>
-            <th scope="col" className="w-[150px] py-4 font-semibold">문의 전화</th>
-          </tr>
-        </thead>
-        <tbody>
-          {courts.map((c) => (
-            <tr key={c.id} data-court={c.id} className={`border-b border-line align-top leading-relaxed ${highlight}`}>
-              <td className="py-6 pr-6"><CourtPhoto court={c} sizes="176px" /></td>
-              <th scope="row" className="py-6 pr-6">
-                <span className="block text-xl leading-snug font-bold">{c.name}</span>
-                <MapLink name={c.name} />
-              </th>
-              <td className="py-6 pr-6"><Parts value={c.surface} /></td>
-              <td className="py-6 pr-6"><Parts value={c.hours} /></td>
-              <td className="py-6 pr-6"><Booking value={c.booking} /></td>
-              <td className="py-6 pr-4">{c.parking}</td>
-              <td className="py-5">
-                <a href={`tel:${c.phone}`} aria-label={`${c.name} 전화 ${c.phone}`} className={buttonClass("outline", "px-3! whitespace-nowrap tabular-nums")}>{c.phone}</a>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {/* 좁은 화면: 구장별로 읽고 바로 전화 */}
-      <ul className="border-t-2 border-ink md:grid md:grid-cols-2 md:gap-x-10 lg:hidden">
-        {courts.map((c) => (
-          <li key={c.id} data-court={c.id} className={`flex flex-col border-b border-line py-8 ${highlight}`}>
-            <div className="mb-5"><CourtPhoto court={c} sizes="(min-width: 768px) 50vw, 100vw" /></div>
-            <h3 className="text-2xl leading-snug font-bold">{c.name}</h3>
-            <dl className="mt-4 mb-5 grid grid-cols-[72px_1fr] gap-y-2 leading-relaxed">
+    <ul className="border-t-2 border-ink">
+      {courts.map((c, i) => (
+        <li key={c.id} data-court={c.id} className={`grid gap-6 border-b border-line py-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10 md:py-10 lg:gap-14 ${highlight}`}>
+          {/* 넓은 화면에서는 사진이 오른쪽 설명 높이만큼 늘어나 아래 끝이 맞는다. */}
+          <CourtPhoto court={c} sizes="(min-width: 768px) 42vw, 100vw" className="lg:aspect-auto lg:h-full lg:min-h-80" />
+          <div className="flex flex-col">
+            <p className="text-[13px] font-bold tracking-wider text-court tabular-nums">{String(i + 1).padStart(2, "0")}</p>
+            <h3 className="mt-2 text-2xl leading-snug font-bold md:text-[28px]">{c.name}</h3>
+            <dl className="mt-6 grid grid-cols-[80px_1fr] gap-y-4 border-t border-line pt-6 leading-relaxed md:text-[17px]">
               <dt className="text-muted">코트</dt><dd><Parts value={c.surface} /></dd>
               <dt className="text-muted">운영시간</dt><dd><Parts value={c.hours} /></dd>
               <dt className="text-muted">예약</dt><dd><Booking value={c.booking} /></dd>
               <dt className="text-muted">주차</dt><dd>{c.parking}</dd>
             </dl>
-            <div className="mt-auto">
-              <a href={`tel:${c.phone}`} aria-label={`${c.name} 전화 ${c.phone}`} className={buttonClass("primary", "w-full tabular-nums")}>전화 {c.phone}</a>
-              <div className="mt-2 text-center"><MapLink name={c.name} /></div>
+            <div className="mt-7">
+              <a href={`tel:${c.phone}`} aria-label={`${c.name} 전화 ${c.phone}`} className={buttonClass("primary", "w-full tabular-nums sm:w-auto")}>전화 {c.phone}</a>
             </div>
-          </li>
-        ))}
-      </ul>
-    </>
+            {/* 넓은 화면에서는 맨 아래로 밀어 사진 아래 끝과 맞춘다. */}
+            <div className="mt-2 md:mt-auto md:pt-1.5">
+              <MapLink name={c.name} />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

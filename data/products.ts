@@ -18,7 +18,7 @@ const DECO_COLORS: Product["colors"] = [
 
 const PRIME_COAT = {
   name: "프라임 코트 (Acrylic Resurfacer)",
-  description: "기층면의 공극과 흠집을 보정하는 층입니다. 규사와 광물질로 강화한 아크릴 라텍스 바인더를 사용합니다.",
+  description: "기층면의 공극과 흠집을 보정하는 층입니다.\n규사와 광물질로 강화한 아크릴 라텍스 바인더를 사용합니다.",
 };
 const FINISH_COAT = {
   name: "마감층 (DecoBase I)",
@@ -44,7 +44,7 @@ export const products: Product[] = [
     summary: "US오픈 코트로 사용된 바 있는 아크릴 하드코트 바닥재입니다.",
     description: [
       "DecoTurf는 테니스 전용 바닥재를 전문으로 생산해 온 California Products의 아크릴 하드코트입니다. US오픈과 캐나다오픈 등 국제 대회 코트로 사용된 바 있습니다.",
-      "아크릴 라텍스와 천연고무 혼합물로 이루어져 유지관리 부담이 적습니다. 적당한 탄성과 볼 스피드로 쾌적한 경기를 돕습니다.",
+      "아크릴 라텍스와 천연고무 혼합물로 이루어져 유지관리 부담이 적습니다.\n적당한 탄성과 볼 스피드로 쾌적한 경기를 돕습니다.",
     ],
     image: { src: projectImage("455_1"), alt: "관람석으로 둘러싸인 구미 금오테니스장의 파란색 하드코트" },
     gallery: [
@@ -100,13 +100,13 @@ export const products: Product[] = [
     slug: "artificial-turf",
     name: "인조잔디",
     brand: "Saltex",
-    summary: "축구장과 테니스장 용도에 맞춰 고르는 핀란드 Saltex Oy의 인조잔디입니다.",
+    summary: "축구장과 테니스장 용도에 맞춰 고르는\n핀란드 Saltex Oy의 인조잔디입니다.",
     description: [
       "Saltex Oy는 축구장과 테니스장용 인조잔디를 전문으로 생산해 온 핀란드 업체입니다. 영국, 노르웨이, 러시아, 핀란드 등에 시공되었으며, 추운 북유럽과 러시아에서 주로 쓰여 계절 변화에 대한 적응력과 내구성을 갖췄습니다.",
       "축구장용 XTM 6007은 파일이 한 가닥씩 독립된 모노필라멘트 형태로, 천연잔디와 비슷한 모습을 냅니다. PE 6008은 파일이 불규칙하게 갈라지는 피브릴 형태로 풍성한 느낌을 줍니다.",
       "충진재로 쓰는 EPDM 고무칩은 다양한 색상을 표현할 수 있어 천연잔디와 비슷한 효과를 냅니다.",
     ],
-    image: { src: projectImage("314_1"), alt: "홍성 갈산중고등학교 인조잔디 운동장 전경" },
+    image: { src: productImage("artificial-turf/main"), alt: "흰 라인이 그어진 초록색 인조잔디 축구장 바닥" },
     gallery: [
       { src: projectImage("319_1"), alt: "아산시 휘닉스 축구장의 인조잔디" },
       { src: projectImage("263_1"), alt: "갈현근린공원 인조잔디 축구장 전경" },
@@ -118,7 +118,7 @@ export const products: Product[] = [
     layers: [
       { name: "규사 (Sand)", description: "축구장용 제품은 규사 15kg을 충진합니다." },
       { name: "고무칩 (Rubber)", description: "축구장용 제품은 규사 위에 고무칩 15kg을 충진합니다." },
-      { name: "파일 (Pile yarn)", description: "잔디 잎에 해당하는 부분으로, 축구장용 제품은 길이 60mm의 폴리에틸렌 파일을 씁니다." },
+      { name: "파일 (Pile yarn)", description: "잔디 잎에 해당하는 부분으로,\n축구장용 제품은 길이 60mm의 폴리에틸렌 파일을 씁니다." },
     ],
     layerImage: { src: productImage("artificial-turf/section"), alt: "규사, 고무칩, 파일 순으로 쌓인 인조잔디 단면도", width: 312, height: 148 },
     features: [
@@ -199,7 +199,7 @@ export const products: Product[] = [
       "DecoFlex는 스포츠 바닥재 제조사 Rephouse가 1985년부터 연구·개발해 온 복합탄성 표층재입니다. 육상트랙용 T14와 SW14를 비롯해 농구장, 배구장, 배드민턴장 등 경기장 특성에 맞는 제품이 있습니다.",
       "T14와 SW14는 국제육상경기연맹(IAAF, 현 세계육상연맹)의 제품 인증을 받은 바 있습니다.",
     ],
-    image: { src: projectImage("234_1"), alt: "영흥화력 종합운동장의 붉은색 육상트랙" },
+    image: { src: productImage("running-track/main"), alt: "잔디 옆으로 휘어지는 붉은색 육상트랙 레인" },
     gallery: [{ src: productImage("running-track/geumsan"), alt: "SW14로 시공한 금산종합운동장 육상트랙" }],
     layers: [
       { name: "T14 하부층 12mm", description: "흑색 고무 매트(Black Rubber Base mat)입니다." },
@@ -280,10 +280,11 @@ export const products: Product[] = [
     summary: "테니스, 농구, 배드민턴 등 여러 구기 종목에 쓰는 탄성 고무 바닥재입니다.",
     description: [
       "DecoFlex는 스포츠 바닥재 제조사 Rephouse가 1985년부터 연구·개발해 온 복합탄성 표층재입니다. 육상트랙을 비롯해 농구장, 배구장, 배드민턴장 등 경기장 특성에 맞는 제품이 있습니다.",
-      "흑색 고무칩 패드 위에 합성 EPDM 고무 패드를 얹은 구조입니다. 고무칩 탄성층의 적절한 탄력이 피로를 덜어 주고, 기층에서 올라오는 블리스터링을 줄여 줍니다.",
+      "흑색 고무칩 패드 위에 합성 EPDM 고무 패드를 얹은 구조입니다.\n고무칩 탄성층의 적절한 탄력이 피로를 덜어 주고, 기층에서 올라오는 블리스터링을 줄여 줍니다.",
     ],
-    image: { src: projectImage("338_1"), alt: "DecoFlex로 시공한 삼광초등학교 운동장의 녹색 농구 코트" },
+    image: { src: productImage("elastic-flooring/court-aerial"), alt: "나무 그늘이 드리운 파란색 야외 농구 코트를 위에서 내려다본 모습" },
     gallery: [
+      { src: projectImage("338_1"), alt: "DecoFlex로 시공한 삼광초등학교 운동장의 녹색 농구 코트" },
       { src: projectImage("338_2"), alt: "삼광초등학교 농구 코트를 골대 앞에서 본 모습" },
       { src: productImage("elastic-flooring/myongji"), alt: "명지대학교 농구장의 녹색과 붉은색 탄성바닥" },
     ],
@@ -319,8 +320,9 @@ export const products: Product[] = [
       "Street-Ice는 움직임이 격렬한 인라인하키와 인라인스케이트 전용 아크릴 라텍스 바닥재입니다.",
       "유지관리 부담이 적고 미끄러짐과 빛 반사를 줄여 쾌적한 주행을 돕습니다.",
     ],
-    image: { src: projectImage("372_1"), alt: "사내초등학교 인라인경기장의 붉은 트랙과 하늘색 안쪽 바닥" },
+    image: { src: productImage("inline-skate/race-line"), alt: "흰 라인이 그어진 회색 트랙을 달리는 인라인스케이트 선수들" },
     gallery: [
+      { src: productImage("inline-skate/sanae"), alt: "사내초등학교 인라인경기장의 붉은 트랙과 하늘색 안쪽 바닥" },
       { src: projectImage("398_1"), alt: "서산하수처리장 인라인스케이트장의 붉은 트랙과 녹색 안쪽 바닥" },
       { src: projectImage("322_1"), alt: "의정부 중랑천 인라인스케이트장 전경" },
       { src: projectImage("320_1"), alt: "위에서 내려다본 광주 수완택지 인라인스케이트장" },
@@ -358,7 +360,7 @@ export const products: Product[] = [
       "#500 시리즈는 헬스장처럼 무거운 기구와 장비를 다루는 곳에 쓰입니다. 충격 흡수와 소음 저감이 필요한 공간에 적합합니다.",
       "#600~800 시리즈는 상업용 건물의 복도와 전시회장 바닥에 쓰입니다. 색상과 패턴이 다양해 실내 디자인에 맞춰 고를 수 있습니다.",
     ],
-    image: { src: projectImage("380_1"), alt: "남양주시청 민방위훈련장의 마루 바닥" },
+    image: { src: productImage("indoor-flooring/gym-floor"), alt: "검은색 고무 바닥 위에 운동 기구가 놓인 밝은 헬스장" },
     gallery: [
       { src: productImage("indoor-flooring/fitness"), alt: "운동 기구가 놓인 남서울대학교 헬스장의 검은색 바닥" },
       { src: productImage("indoor-flooring/neoflex-600"), alt: "밝은 베이지색 NeoFlex #600 견본" },
@@ -401,7 +403,7 @@ export const products: Product[] = [
       "Elite Sports Flooring은 실내체육관 전용 마루 바닥재입니다. 나뭇결 방향을 엇갈려 쌓은 삼겹 적층 구조로 온도와 습도에 따른 수축과 팽창을 줄였습니다.",
       "주문자 상표 부착 생산(OEM) 방식으로 만들며, 폴리우레탄 래커 마감을 마친 상태로 출고합니다.",
     ],
-    image: { src: projectImage("378_1"), alt: "속초보치아경기장의 밝은색 마루 바닥" },
+    image: { src: "/images/site/gymnasium.webp", alt: "밝은색 나무 마루 바닥을 깐 실내 농구 체육관" },
     gallery: [],
     layers: [
       { name: "하부층 6mm", description: "합판을 상부층과 같은 방향으로 놓습니다." },

@@ -7,7 +7,7 @@ export function AdminHeading({ title, action }: { title: string; action?: { labe
   return (
     <div className="mb-7 flex min-h-12 flex-wrap items-center justify-between gap-4">
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-      {action && <ButtonLink href={action.href}>{action.label}</ButtonLink>}
+      {action && <ButtonLink href={action.href} className="min-w-32">{action.label}</ButtonLink>}
     </div>
   );
 }

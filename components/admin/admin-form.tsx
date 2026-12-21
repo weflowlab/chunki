@@ -33,15 +33,15 @@ export function AdminForm({ action, id, listHref, busy = false, onSaved, childre
   });
 
   return (
-    <form {...formProps} key={round} className="space-y-7 border border-line bg-white p-5 sm:p-8">
+    <form key={round} {...formProps} className="space-y-7 border border-line bg-white p-5 sm:p-8">
       {id && <input type="hidden" name="id" value={id} />}
       {children(state.errors ?? {})}
       <FormError>{!pending && !state.ok && state.message}</FormError>
-      <div className="flex gap-3 border-t border-line pt-7">
-        <button type="submit" disabled={pending || busy} className={buttonClass("primary", "flex-1 sm:flex-none sm:min-w-40")}>
-          {pending ? "저장 중" : busy ? "사진 올리는 중" : "저장"}
+      <div className="flex gap-3 border-t border-line pt-7 sm:justify-end">
+        <Link href={listHref} className={buttonClass("outline", "flex-1 sm:flex-none sm:min-w-28")}>취소</Link>
+        <button type="submit" disabled={pending || busy} className={buttonClass("primary", "flex-1 sm:flex-none sm:min-w-28")}>
+          {pending ? "저장 중" : busy ? "파일 올리는 중" : "저장"}
         </button>
-        <Link href={listHref} className={buttonClass("outline")}>취소</Link>
       </div>
     </form>
   );
