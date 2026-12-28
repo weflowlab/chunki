@@ -36,3 +36,28 @@ export function caretAfterDigits(masked: string, digitCount: number): number {
   for (let i = 0; i < masked.length; i++) if (/\d/.test(masked[i]) && ++seen === digitCount) return i + 1;
   return masked.length;
 }
+
+const DATE = /^\d{4}\.\d{2}(\.\d{2})?$/;
+
+/**
+ * 같은 해 실적끼리 줄 세울 때 쓰는 날짜. 준공일, 없으면 착공일("2026.05.10", "2026.05"). 날짜가 없으면 "".
+ * 문자열 그대로 비교해도 날짜 순서가 맞다. lib/db/project-order.ts의 SQL과 같은 규칙이다.
+ */
+export function periodSortKey(period: string | undefined): string {
+  const [from = "", to = ""] = formatPeriod(period ?? "").split("~").map((s) => s.trim());
+  return DATE.test(to) ? to : DATE.test(from) ? from : "";
+}
+
+type Sortable = { id: number; year?: number | null; period?: string | null };
+
+/** 최신순: 연도 → 준공(착공)일 → 나중 등록 순. 연도·날짜가 없는 실적은 각각 뒤로 보낸다. */
+export function compareNewest(a: Sortable, b: Sortable): number {
+  const ka = periodSortKey(a.period ?? ""), kb = periodSortKey(b.period ?? "");
+  return (b.year ?? -Infinity) - (a.year ?? -Infinity) || (ka && kb ? kb.localeCompare(ka) : Number(!ka) - Number(!kb)) || b.id - a.id;
+}
+
+/** 오래된순: 연도 → 착공(준공)일 → 먼저 등록 순. 연도·날짜가 없는 실적은 각각 뒤로 보낸다. */
+export function compareOldest(a: Sortable, b: Sortable): number {
+  const ka = periodSortKey(a.period ?? ""), kb = periodSortKey(b.period ?? "");
+  return (a.year ?? Infinity) - (b.year ?? Infinity) || (ka && kb ? ka.localeCompare(kb) : Number(!ka) - Number(!kb)) || a.id - b.id;
+}

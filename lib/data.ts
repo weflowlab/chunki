@@ -1,11 +1,13 @@
 import "server-only";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import projectsSeed from "@/data/projects.json";
 import { courts, type Court } from "@/data/courts";
 import { certificatesSeed, licensesSeed } from "@/data/certificates";
 import { downloadsSeed } from "@/data/downloads";
+import { compareNewest } from "./period";
 import { db } from "./db";
+import { newestFirst } from "./db/project-order";
 import { certificates, downloads, licenses, notices, projects, type Notice, type Project } from "./db/schema";
 
 /** 공개 화면용 조회. 관리자 변경 후에는 updateTag("projects" | "notices" | "downloads" | "certificates")로 갱신한다. */
@@ -21,7 +23,7 @@ export async function getProjects(): Promise<PublicProject[]> {
       .map(({ id, title, client, period, year, category, images }) => ({
         id, title, client, period, year, category, images,
       }))
-      .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.id - a.id);
+      .sort(compareNewest);
   }
   return db
     .select({
@@ -29,7 +31,7 @@ export async function getProjects(): Promise<PublicProject[]> {
       year: projects.year, category: projects.category, images: projects.images,
     })
     .from(projects)
-    .orderBy(sql`${projects.year} desc nulls last`, desc(projects.id));
+    .orderBy(...newestFirst);
 }
 
 export async function getCourts(): Promise<Court[]> {

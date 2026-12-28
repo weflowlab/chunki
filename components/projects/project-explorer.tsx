@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { buttonClass, Container } from "@/components/ui";
+import { compareOldest } from "@/lib/period";
 import { PhotoGrid } from "./photo-grid";
 import { ProjectTable } from "./project-table";
 import type { ProjectItem } from "./types";
@@ -77,8 +78,8 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
         (!filters.year || (filters.year === NO_YEAR ? p.year === undefined : p.year === Number(filters.year))) &&
         (!q || normalize(p.title).includes(q) || normalize(p.client ?? "").includes(q)),
     );
-    // 받은 목록은 최신순(연도 내림차순, 같은 해는 나중 등록 순)이다. 오래된순은 연도 오름차순으로 다시 정렬하고 연도 미상은 맨 뒤에 둔다.
-    if (filters.sort === "old") matched.sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity) || a.id - b.id);
+    // 받은 목록은 이미 최신순이다. 오래된순은 다시 정렬한다(연도 미상은 맨 뒤).
+    if (filters.sort === "old") matched.sort(compareOldest);
     return { photos: matched.filter((p) => p.images), rows: filters.photo ? [] : matched.filter((p) => !p.images) };
   }, [projects, filters]);
 

@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { logError } from "@/lib/actions/log";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { newestFirst, oldestFirst } from "@/lib/db/project-order";
 import { certificates, downloads, inquiries, licenses, notices, projects } from "@/lib/db/schema";
 import { storageReady } from "@/lib/storage";
 
@@ -52,8 +53,8 @@ export function projectSort(value: string | string[] | undefined): ProjectSort {
 }
 
 const projectOrder = {
-  new: [sql`${projects.year} desc nulls last`, desc(projects.id)],
-  old: [sql`${projects.year} asc nulls last`, asc(projects.id)],
+  new: newestFirst,
+  old: oldestFirst,
   recent: [desc(projects.createdAt), desc(projects.id)],
   name: [asc(projects.title), asc(projects.id)],
 } satisfies Record<ProjectSort, unknown[]>;
