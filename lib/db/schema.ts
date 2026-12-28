@@ -35,6 +35,37 @@ export const downloads = pgTable("downloads", {
   createdAt,
 });
 
+/** 면허·인증 페이지의 공사업 면허. sortOrder가 작은 것부터 표시한다. */
+export const licenses = pgTable("licenses", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  number: text("number").notNull().default(""),
+  registeredOn: text("registered_on").notNull().default(""),
+  issuer: text("issuer").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  published: boolean("published").notNull().default(true),
+  createdAt,
+});
+
+/** 면허·인증 페이지의 인증서·특허·시험성적서. groupName(예: 테니스 코트)별로 묶고, 묶음 안에서는 sortOrder 순서로 표시한다.
+ * image는 public 폴더 경로(/images/certificates/...)이거나 관리자가 올린 저장소 주소다. */
+export const certificates = pgTable("certificates", {
+  id: serial("id").primaryKey(),
+  groupName: text("group_name").notNull(),
+  title: text("title").notNull(),
+  subject: text("subject").notNull().default(""),
+  holder: text("holder").notNull().default(""),
+  issuer: text("issuer").notNull().default(""),
+  number: text("number").notNull().default(""),
+  period: text("period").notNull().default(""),
+  image: text("image").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  published: boolean("published").notNull().default(true),
+  createdAt,
+});
+
 export const inquiries = pgTable("inquiries", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -59,3 +90,5 @@ export type Notice = typeof notices.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Inquiry = typeof inquiries.$inferSelect;
 export type Download = typeof downloads.$inferSelect;
+export type License = typeof licenses.$inferSelect;
+export type Certificate = typeof certificates.$inferSelect;

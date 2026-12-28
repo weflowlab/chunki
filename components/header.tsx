@@ -7,8 +7,10 @@ import { NAV, type NavItem, SITE } from "@/lib/site";
 import { Logo } from "./logo";
 
 /** 모든 공개 페이지는 어두운 히어로로 시작하므로 맨 위에서는 투명, 스크롤하면 흰색이 된다. */
-function HeaderView({ pathname }: { pathname: string }) {
+function HeaderView({ pathname, solid = false }: { pathname: string; solid?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
+  // 어두운 첫 화면이 없는 페이지(404 등)는 처음부터 흰 배경 헤더로 둔다.
+  const light = scrolled || solid;
   // 드롭다운 항목을 누르면 포커스와 마우스가 메뉴에 남아 있어도 닫는다. 마우스가 메뉴를 벗어나면 다시 열 수 있다.
   const [dismissed, setDismissed] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -47,9 +49,9 @@ function HeaderView({ pathname }: { pathname: string }) {
     item.children?.filter((c) => isActive(c.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled ? "border-b border-line bg-white text-ink" : "text-white"}`}>
+    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${light ? "border-b border-line bg-white text-ink" : "text-white"}`}>
       <div className="mx-auto flex h-18 max-w-[1360px] items-center justify-between px-5 md:h-22 md:px-10">
-        <Link href="/" aria-label={`${SITE.name} 홈`} className={scrolled ? "text-navy" : ""}>
+        <Link href="/" aria-label={`${SITE.name} 홈`} className={light ? "text-navy" : ""}>
           <Logo className="h-8 md:h-10" />
         </Link>
         <nav aria-label="주 메뉴" className="hidden h-full items-center gap-9 lg:flex">
@@ -79,7 +81,7 @@ function HeaderView({ pathname }: { pathname: string }) {
               )}
             </div>
           ))}
-          <Link href="/contact" className={`inline-flex min-h-11 items-center px-6 text-[15px] font-semibold transition-colors ${scrolled ? "bg-navy text-white hover:bg-navy-deep" : "bg-white text-navy-deep hover:bg-mist"}`}>
+          <Link href="/contact" className={`inline-flex min-h-11 items-center px-6 text-[15px] font-semibold transition-colors ${light ? "bg-navy text-white hover:bg-navy-deep" : "bg-white text-navy-deep hover:bg-mist"}`}>
             문의하기
           </Link>
         </nav>
@@ -165,15 +167,15 @@ function HeaderView({ pathname }: { pathname: string }) {
   );
 }
 
-function HeaderWithPath() {
-  return <HeaderView pathname={usePathname()} />;
+function HeaderWithPath({ solid }: { solid?: boolean }) {
+  return <HeaderView pathname={usePathname()} solid={solid} />;
 }
 
 /** 주소가 요청 시점에 정해지는 페이지(/notices/[id])에서도 헤더가 먼저 보이도록 현재 메뉴 표시만 나중에 채운다. */
-export function Header() {
+export function Header({ solid }: { solid?: boolean }) {
   return (
-    <Suspense fallback={<HeaderView pathname="" />}>
-      <HeaderWithPath />
+    <Suspense fallback={<HeaderView pathname="" solid={solid} />}>
+      <HeaderWithPath solid={solid} />
     </Suspense>
   );
 }

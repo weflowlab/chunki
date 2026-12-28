@@ -97,6 +97,35 @@ export const downloadSchema = z.object({
   published: checkbox,
 });
 
+export const licenseSchema = z.object({
+  name: text("업종", 50),
+  number: optionalText(50),
+  registeredOn: optionalText(30),
+  issuer: optionalText(50),
+  published: checkbox,
+});
+
+/** 인증서 이미지: public 폴더의 기존 이미지이거나 관리자 화면에서 올린 사진(https). 저장소 주소 확인은 서버에서 한다. */
+const certificateImage = z.string().min(1, "인증서 이미지를 올려 주세요.").max(500).refine(
+  (value) => /^\/images\/certificates\/[\w-]+\.webp$/.test(value) || /^https:\/\/[^\s]+\/projects\/[\w-]+\.(jpg|png|webp)$/.test(value),
+  "사용할 수 없는 이미지 주소입니다.",
+);
+const pixels = z.coerce.number().int().positive("인증서 이미지를 올려 주세요.").max(20_000);
+
+export const certificateSchema = z.object({
+  groupName: text("분류", 30),
+  title: text("제목", 100),
+  subject: optionalText(200),
+  holder: optionalText(100),
+  issuer: optionalText(100),
+  number: optionalText(100),
+  period: optionalText(100),
+  image: certificateImage,
+  width: pixels,
+  height: pixels,
+  published: checkbox,
+});
+
 /** 입력 오류를 화면에 표시할 형태로 바꾼다. */
 export function invalid(error: z.ZodError): FormState {
   return {

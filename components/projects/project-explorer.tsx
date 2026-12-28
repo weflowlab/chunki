@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { buttonClass, Container } from "@/components/ui";
 import { PhotoGrid } from "./photo-grid";
@@ -12,7 +12,8 @@ const PHOTO_STEP = { first: 8, more: 9 };
 const ROW_STEP = 30;
 const NO_YEAR = "none";
 
-type Filters = { category: string; year: string; q: string; photo: boolean };
+type Sort = "new" | "old";
+type Filters = { category: string; year: string; q: string; photo: boolean; sort: Sort };
 
 /** 정적 HTML에는 조건 없는 목록이 들어가고, 브라우저에서 URL 조건을 적용한다. */
 export function ProjectExplorer({ projects }: { projects: ProjectItem[] }) {
@@ -35,6 +36,7 @@ function writeUrl(next: Filters) {
   if (next.year) params.set("year", next.year);
   if (next.q) params.set("q", next.q);
   if (next.photo) params.set("photo", "1");
+  if (next.sort === "old") params.set("sort", "old");
   const search = params.toString();
   window.history.replaceState(null, "", search ? `?${search}` : window.location.pathname);
 }
@@ -63,6 +65,7 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
       year: year === NO_YEAR || years.includes(Number(year)) ? year : "",
       q: params.get("q") ?? "",
       photo: params.get("photo") === "1",
+      sort: params.get("sort") === "old" ? "old" : "new",
     };
   }, [query, categories, years]);
 
@@ -74,6 +77,8 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
         (!filters.year || (filters.year === NO_YEAR ? p.year === undefined : p.year === Number(filters.year))) &&
         (!q || normalize(p.title).includes(q) || normalize(p.client ?? "").includes(q)),
     );
+    // 받은 목록은 최신순(연도 내림차순, 같은 해는 나중 등록 순)이다. 오래된순은 연도 오름차순으로 다시 정렬하고 연도 미상은 맨 뒤에 둔다.
+    if (filters.sort === "old") matched.sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity) || a.id - b.id);
     return { photos: matched.filter((p) => p.images), rows: filters.photo ? [] : matched.filter((p) => !p.images) };
   }, [projects, filters]);
 
@@ -131,21 +136,21 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
               </button>
             ))}
           </div>
-          <form role="search" onSubmit={(e) => { e.preventDefault(); update({}); }} className="mt-6 grid gap-3 sm:grid-cols-[1fr_180px] lg:grid-cols-[minmax(0,480px)_180px_auto]">
+          <form role="search" onSubmit={(e) => { e.preventDefault(); update({}); }} className="mt-6 grid gap-3 sm:grid-cols-[1fr_320px] lg:grid-cols-[minmax(0,480px)_340px_auto]">
             <div>
               <label htmlFor="project-q" className="sr-only">공사명 또는 발주처</label>
               <input ref={input} id="project-q" type="search" defaultValue={filters.q} onChange={onSearch} placeholder="공사명 또는 발주처" autoComplete="off" enterKeyHint="search" className="h-13 w-full border border-[#858ba0] bg-white px-4 text-base placeholder:text-muted" />
             </div>
-            <div>
-              <label htmlFor="project-year" className="sr-only">연도</label>
-              <div className="relative">
-                <select id="project-year" value={filters.year} onChange={(e) => update({ year: e.target.value })} className="h-13 w-full cursor-pointer appearance-none border border-[#858ba0] bg-white pr-11 pl-4 text-base transition-colors hover:border-navy focus:border-navy">
-                  <option value="">모든 연도</option>
-                  {years.map((y) => <option key={y} value={y}>{y}년</option>)}
-                  {hasNoYear && <option value={NO_YEAR}>연도 미상</option>}
-                </select>
-                <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 fill-none stroke-current stroke-[1.75] text-navy [stroke-linecap:round] [stroke-linejoin:round]"><path d="m4 6 4 4 4-4" /></svg>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Dropdown id="project-year" label="연도" value={filters.year} onChange={(year) => update({ year })}>
+                <option value="">모든 연도</option>
+                {years.map((y) => <option key={y} value={y}>{y}년</option>)}
+                {hasNoYear && <option value={NO_YEAR}>연도 미상</option>}
+              </Dropdown>
+              <Dropdown id="project-sort" label="정렬" value={filters.sort} onChange={(sort) => update({ sort: sort === "old" ? "old" : "new" })}>
+                <option value="new">최신순</option>
+                <option value="old">오래된순</option>
+              </Dropdown>
             </div>
             <label className="flex min-h-13 cursor-pointer items-center gap-3 text-base font-medium lg:ml-4">
               <input type="checkbox" checked={filters.photo} onChange={(e) => update({ photo: e.target.checked })} className="size-5 accent-navy" />
@@ -193,6 +198,20 @@ function Explorer({ projects, query }: { projects: ProjectItem[]; query: string 
         )}
       </Container>
     </>
+  );
+}
+
+function Dropdown({ id, label, value, onChange, children }: { id: string; label: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="sr-only">{label}</label>
+      <div className="relative">
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="h-13 w-full cursor-pointer appearance-none border border-[#858ba0] bg-white pr-11 pl-4 text-base transition-colors hover:border-navy focus:border-navy">
+          {children}
+        </select>
+        <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 fill-none stroke-current stroke-[1.75] text-navy [stroke-linecap:round] [stroke-linejoin:round]"><path d="m4 6 4 4 4-4" /></svg>
+      </div>
+    </div>
   );
 }
 

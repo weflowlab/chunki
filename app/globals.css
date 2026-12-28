@@ -76,12 +76,12 @@ body {
   background: var(--color-mist);
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: var(--color-court);
+  background: #b4b9c6;
 }
 @supports not selector(::-webkit-scrollbar) {
   .thin-scroll {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-court) var(--color-mist);
+    scrollbar-color: #b4b9c6 var(--color-mist);
   }
 }
 

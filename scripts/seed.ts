@@ -3,9 +3,10 @@ import { config } from "dotenv";
 import { neon } from "@neondatabase/serverless";
 import { count, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
+import { certificatesSeed, licensesSeed } from "../data/certificates";
 import { downloadsSeed } from "../data/downloads";
 import projectsSeed from "../data/projects.json";
-import { downloads, projects } from "../lib/db/schema";
+import { certificates, downloads, licenses, projects } from "../lib/db/schema";
 
 config({ path: ".env.local", quiet: true });
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL이 없습니다. .env.local을 확인하세요.");
@@ -25,5 +26,13 @@ async function main() {
   const [{ n: downloadCount }] = await db.select({ n: count() }).from(downloads);
   if (downloadCount === 0) await db.insert(downloads).values(downloadsSeed);
   console.log(`자료실 ${downloadCount || downloadsSeed.length}건`);
+
+  const [{ n: licenseCount }] = await db.select({ n: count() }).from(licenses);
+  if (licenseCount === 0) await db.insert(licenses).values(licensesSeed);
+  console.log(`공사업 면허 ${licenseCount || licensesSeed.length}건`);
+
+  const [{ n: certificateCount }] = await db.select({ n: count() }).from(certificates);
+  if (certificateCount === 0) await db.insert(certificates).values(certificatesSeed);
+  console.log(`인증·시험 자료 ${certificateCount || certificatesSeed.length}건`);
 }
 main();

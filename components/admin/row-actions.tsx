@@ -61,3 +61,21 @@ export function StatusButton({ id, status }: { id: number; status: "new" | "done
     </button>
   );
 }
+
+/** 목록에서 바로 위·아래 항목과 순서를 맞바꾼다. */
+export function MoveButtons({ action, id, name, first, last }: { action: (id: number, step: -1 | 1) => Promise<FormState>; id: number; name: string; first: boolean; last: boolean }) {
+  const { pending, run } = useRowAction();
+  // 공통 버튼(small)의 px-4가 px-0을 이겨 화살표가 눌리므로 따로 둔다.
+  const move = "inline-flex min-h-11 w-11 items-center justify-center border border-[#8a91a6] bg-white hover:bg-mist disabled:opacity-30";
+  const arrow = "size-[18px] fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]";
+  return (
+    <div className="flex">
+      <button type="button" disabled={pending || first} onClick={() => run(() => action(id, -1))} aria-label={`${name} 위로`} className={move}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={arrow}><path d="m5 15.5 7-7 7 7" /></svg>
+      </button>
+      <button type="button" disabled={pending || last} onClick={() => run(() => action(id, 1))} aria-label={`${name} 아래로`} className={`${move} -ml-px`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={arrow}><path d="m5 8.5 7 7 7-7" /></svg>
+      </button>
+    </div>
+  );
+}

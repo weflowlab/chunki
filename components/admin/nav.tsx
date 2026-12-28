@@ -8,6 +8,7 @@ const MENU = [
   { label: "시공실적", href: "/admin/projects" },
   { label: "공지사항", href: "/admin/notices" },
   { label: "자료실", href: "/admin/downloads" },
+  { label: "면허·인증", href: "/admin/certificates" },
 ];
 
 function Items({ pathname }: { pathname: string | null }) {

@@ -1,13 +1,14 @@
 import "server-only";
-import { desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import projectsSeed from "@/data/projects.json";
 import { courts, type Court } from "@/data/courts";
+import { certificatesSeed, licensesSeed } from "@/data/certificates";
 import { downloadsSeed } from "@/data/downloads";
 import { db } from "./db";
-import { downloads, notices, projects, type Notice, type Project } from "./db/schema";
+import { certificates, downloads, licenses, notices, projects, type Notice, type Project } from "./db/schema";
 
-/** 공개 화면용 조회. 관리자 변경 후에는 updateTag("projects" | "notices" | "downloads")로 갱신한다. */
+/** 공개 화면용 조회. 관리자 변경 후에는 updateTag("projects" | "notices" | "downloads" | "certificates")로 갱신한다. */
 
 export type PublicProject = Omit<Project, "createdAt">;
 
@@ -62,4 +63,49 @@ export async function getDownloads(): Promise<PublicDownload[]> {
     .from(downloads)
     .where(eq(downloads.published, true))
     .orderBy(desc(downloads.createdAt), desc(downloads.id));
+}
+
+export type PublicLicense = { id: number; name: string; number: string; registeredOn: string; issuer: string };
+export type PublicCertificate = {
+  id: number; title: string; subject: string; holder: string; issuer: string; number: string; period: string;
+  image: string; width: number; height: number;
+};
+export type CertificateGroup = { title: string; docs: PublicCertificate[] };
+
+/** 면허·인증 페이지 내용. 인증 자료는 분류별로 묶고, 분류는 그 안의 첫 자료 순서대로 놓는다. */
+export async function getCertificatePage(): Promise<{ licenses: PublicLicense[]; groups: CertificateGroup[] }> {
+  "use cache";
+  cacheTag("certificates");
+  cacheLife("days");
+  const [licenseRows, docRows] = db
+    ? await Promise.all([
+        db
+          .select({ id: licenses.id, name: licenses.name, number: licenses.number, registeredOn: licenses.registeredOn, issuer: licenses.issuer })
+          .from(licenses)
+          .where(eq(licenses.published, true))
+          .orderBy(asc(licenses.sortOrder), asc(licenses.id)),
+        db
+          .select({
+            id: certificates.id, groupName: certificates.groupName, title: certificates.title, subject: certificates.subject,
+            holder: certificates.holder, issuer: certificates.issuer, number: certificates.number, period: certificates.period,
+            image: certificates.image, width: certificates.width, height: certificates.height,
+          })
+          .from(certificates)
+          .where(eq(certificates.published, true))
+          .orderBy(asc(certificates.sortOrder), asc(certificates.id)),
+      ])
+    : [licensesSeed.map((l, i) => ({ id: i + 1, ...l })), certificatesSeed.map((doc, i) => ({ id: i + 1, ...doc }))];
+
+  const groups: CertificateGroup[] = [];
+  for (const { groupName, ...doc } of docRows) {
+    const group = groups.find((g) => g.title === groupName) ?? groups[groups.push({ title: groupName, docs: [] }) - 1];
+    group.docs.push({
+      id: doc.id, title: doc.title, subject: doc.subject, holder: doc.holder, issuer: doc.issuer, number: doc.number,
+      period: doc.period, image: doc.image, width: doc.width, height: doc.height,
+    });
+  }
+  return {
+    licenses: licenseRows.map(({ id, name, number, registeredOn, issuer }) => ({ id, name, number, registeredOn, issuer })),
+    groups,
+  };
 }

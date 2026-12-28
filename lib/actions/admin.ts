@@ -1,13 +1,13 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { asc, eq, max } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { logError } from "@/lib/actions/log";
 import { isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { deleteStored, isStoredFileUrl, isStoredUrl } from "@/lib/storage";
-import { downloads, inquiries, notices, projects } from "@/lib/db/schema";
-import { downloadSchema, idSchema, invalid, noticeSchema, projectSchema, type FormState } from "@/lib/validation";
+import { certificates, downloads, inquiries, licenses, notices, projects } from "@/lib/db/schema";
+import { certificateSchema, downloadSchema, idSchema, invalid, licenseSchema, noticeSchema, projectSchema, type FormState } from "@/lib/validation";
 
 type Db = NonNullable<typeof db>;
 const fail = (message: string): FormState => ({ ok: false, message });
@@ -151,5 +151,117 @@ export async function deleteDownload(id: number): Promise<FormState> {
     if (row) await removePhotos([row.url]);
     updateTag("downloads");
     return done("자료를 삭제했습니다.");
+  });
+}
+
+export async function saveLicense(formData: FormData): Promise<FormState> {
+  return asAdmin(async (db) => {
+    const id = formId(formData);
+    const parsed = licenseSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return invalid(parsed.error);
+    if (id === undefined) return missing;
+    if (id) {
+      const rows = await db.update(licenses).set(parsed.data).where(eq(licenses.id, id)).returning({ id: licenses.id });
+      if (!rows.length) return missing;
+    } else {
+      const [{ last }] = await db.select({ last: max(licenses.sortOrder) }).from(licenses);
+      await db.insert(licenses).values({ ...parsed.data, sortOrder: (last ?? 0) + 1 });
+    }
+    updateTag("certificates");
+    return done(parsed.data.published ? "면허를 저장했습니다. 홈페이지에 바로 표시됩니다." : "면허를 비공개로 저장했습니다.");
+  });
+}
+
+export async function deleteLicense(id: number): Promise<FormState> {
+  return asAdmin(async (db) => {
+    const parsed = idSchema.safeParse(id);
+    if (!parsed.success) return missing;
+    await db.delete(licenses).where(eq(licenses.id, parsed.data));
+    updateTag("certificates");
+    return done("면허를 삭제했습니다.");
+  });
+}
+
+export async function saveCertificate(formData: FormData): Promise<FormState> {
+  return asAdmin(async (db) => {
+    const id = formId(formData);
+    const parsed = certificateSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return invalid(parsed.error);
+    if (id === undefined) return missing;
+    if (parsed.data.image.startsWith("https://") && !isStoredUrl(parsed.data.image)) {
+      return { ok: false, message: "", errors: { image: ["사용할 수 없는 이미지 주소입니다."] } };
+    }
+    if (id) {
+      const [before] = await db.select({ image: certificates.image }).from(certificates).where(eq(certificates.id, id));
+      if (!before) return missing;
+      await db.update(certificates).set(parsed.data).where(eq(certificates.id, id));
+      if (before.image !== parsed.data.image) await removePhotos([before.image]);
+    } else {
+      const [{ last }] = await db.select({ last: max(certificates.sortOrder) }).from(certificates);
+      await db.insert(certificates).values({ ...parsed.data, sortOrder: (last ?? 0) + 1 });
+    }
+    updateTag("certificates");
+    return done(parsed.data.published ? "인증 자료를 저장했습니다. 홈페이지에 바로 표시됩니다." : "인증 자료를 비공개로 저장했습니다.");
+  });
+}
+
+export async function deleteCertificate(id: number): Promise<FormState> {
+  return asAdmin(async (db) => {
+    const parsed = idSchema.safeParse(id);
+    if (!parsed.success) return missing;
+    const [row] = await db.delete(certificates).where(eq(certificates.id, parsed.data)).returning({ image: certificates.image });
+    if (row) await removePhotos([row.image]);
+    updateTag("certificates");
+    return done("인증 자료를 삭제했습니다.");
+  });
+}
+
+/** 바로 위나 아래 항목과 순서를 맞바꾼다. 인증 자료는 같은 분류 안에서만 움직인다. */
+async function swapOrder(
+  rows: { id: number; sortOrder: number }[],
+  id: number,
+  step: -1 | 1,
+  write: (id: number, sortOrder: number) => Promise<unknown>,
+): Promise<FormState | null> {
+  const index = rows.findIndex((r) => r.id === id);
+  if (index < 0) return missing;
+  const other = rows[index + step];
+  if (!other) return null;
+  // 예전 데이터에 같은 순서 값이 있어도 확실히 바뀌도록 목록 위치를 기준으로 다시 매긴다.
+  const order = rows.map((r, i) => ({ id: r.id, sortOrder: rows[0].sortOrder + i }));
+  [order[index].sortOrder, order[index + step].sortOrder] = [order[index + step].sortOrder, order[index].sortOrder];
+  for (const [i, r] of order.entries()) if (r.sortOrder !== rows[i].sortOrder) await write(r.id, r.sortOrder);
+  return null;
+}
+
+export async function moveLicense(id: number, step: -1 | 1): Promise<FormState> {
+  return asAdmin(async (db) => {
+    const parsed = idSchema.safeParse(id);
+    if (!parsed.success || (step !== -1 && step !== 1)) return missing;
+    const rows = await db.select({ id: licenses.id, sortOrder: licenses.sortOrder }).from(licenses).orderBy(asc(licenses.sortOrder), asc(licenses.id));
+    const result = await swapOrder(rows, parsed.data, step, (rowId, sortOrder) => db.update(licenses).set({ sortOrder }).where(eq(licenses.id, rowId)));
+    if (result) return result;
+    updateTag("certificates");
+    refresh();
+    return done("순서를 바꿨습니다.");
+  });
+}
+
+export async function moveCertificate(id: number, step: -1 | 1): Promise<FormState> {
+  return asAdmin(async (db) => {
+    const parsed = idSchema.safeParse(id);
+    if (!parsed.success || (step !== -1 && step !== 1)) return missing;
+    const [target] = await db.select({ groupName: certificates.groupName }).from(certificates).where(eq(certificates.id, parsed.data));
+    if (!target) return missing;
+    const rows = await db
+      .select({ id: certificates.id, sortOrder: certificates.sortOrder })
+      .from(certificates)
+      .where(eq(certificates.groupName, target.groupName))
+      .orderBy(asc(certificates.sortOrder), asc(certificates.id));
+    const result = await swapOrder(rows, parsed.data, step, (rowId, sortOrder) => db.update(certificates).set({ sortOrder }).where(eq(certificates.id, rowId)));
+    if (result) return result;
+    updateTag("certificates");
+    refresh();
+    return done("순서를 바꿨습니다.");
   });
 }

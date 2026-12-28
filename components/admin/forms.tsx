@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { Field, Select, TextArea, TextField } from "@/components/contact/field";
-import { saveDownload, saveNotice, saveProject } from "@/lib/actions/admin";
-import type { Download, Notice, Project } from "@/lib/db/schema";
+import { saveCertificate, saveDownload, saveLicense, saveNotice, saveProject } from "@/lib/actions/admin";
+import type { Certificate, Download, License, Notice, Project } from "@/lib/db/schema";
 import { caretAfterDigits, formatPeriod, maskPeriod } from "@/lib/period";
 import { PROJECT_CATEGORIES } from "@/lib/validation";
 import { AdminForm, CheckField } from "./admin-form";
+import { CertificateImageField } from "./certificate-image-field";
 import { FileField } from "./file-field";
 import { PhotoField } from "./photo-field";
 
@@ -79,6 +80,53 @@ export function DownloadForm({ item, canUpload }: { item?: Omit<Download, "creat
             <TextField label="쪽수" name="pages" inputMode="numeric" maxLength={4} optional defaultValue={item?.pages ?? ""} error={errors.pages} hint="입력하면 파일 크기 옆에 표시됩니다." />
           </div>
           <CheckField name="published" label="홈페이지에 공개" hint="끄면 관리자 화면에서만 보입니다." defaultChecked={item?.published ?? true} />
+        </>
+      )}
+    </AdminForm>
+  );
+}
+
+export function LicenseForm({ item }: { item?: Omit<License, "createdAt" | "sortOrder"> }) {
+  return (
+    <AdminForm action={saveLicense} id={item?.id} listHref="/admin/certificates">
+      {(errors) => (
+        <>
+          <TextField label="업종" name="name" maxLength={50} placeholder="도장·습식·방수·석공사업" defaultValue={item?.name} error={errors.name} />
+          <div className="grid gap-7 sm:grid-cols-2">
+            <TextField label="등록번호" name="number" maxLength={50} placeholder="서초-98-05-05" optional defaultValue={item?.number} error={errors.number} />
+            <TextField label="등록일" name="registeredOn" maxLength={30} placeholder="1998.02.06" optional defaultValue={item?.registeredOn} error={errors.registeredOn} />
+            <TextField label="발급기관" name="issuer" maxLength={50} placeholder="경기도 광명시장" optional defaultValue={item?.issuer} error={errors.issuer} />
+          </div>
+          <CheckField name="published" label="홈페이지에 공개" hint="끄면 관리자 화면에서만 보입니다." defaultChecked={item?.published ?? true} />
+        </>
+      )}
+    </AdminForm>
+  );
+}
+
+export function CertificateForm({ item, groups, canUpload }: { item?: Omit<Certificate, "createdAt" | "sortOrder">; groups: string[]; canUpload: boolean }) {
+  const [uploading, setUploading] = useState(false);
+  return (
+    <AdminForm action={saveCertificate} id={item?.id} listHref="/admin/certificates" busy={uploading}>
+      {(errors) => (
+        <>
+          <div className="grid gap-7 sm:grid-cols-2">
+            <TextField
+              label="분류" name="groupName" maxLength={30} list="certificate-groups" placeholder="테니스 코트" defaultValue={item?.groupName} error={errors.groupName}
+              hint="같은 분류끼리 묶여 표시됩니다. 새 이름을 적으면 새 분류가 생깁니다."
+            />
+            <TextField label="제목" name="title" maxLength={100} placeholder="코트 표면 등급 인증서" defaultValue={item?.title} error={errors.title} />
+          </div>
+          <datalist id="certificate-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
+          <TextField label="대상" name="subject" maxLength={200} placeholder="DecoTurf, 카테고리 2(중간 속도)" optional defaultValue={item?.subject} error={errors.subject} hint="인증·시험을 받은 제품이나 내용" />
+          <div className="grid gap-7 sm:grid-cols-2">
+            <TextField label="명의" name="holder" maxLength={100} placeholder="천기산업개발 주식회사" optional defaultValue={item?.holder} error={errors.holder} hint="제조사 명의면 '(제조사)'를 붙여 주세요." />
+            <TextField label="발급" name="issuer" maxLength={100} placeholder="국제테니스연맹(ITF)" optional defaultValue={item?.issuer} error={errors.issuer} />
+            <TextField label="번호" name="number" maxLength={100} placeholder="제2025-TS-001호" optional defaultValue={item?.number} error={errors.number} />
+            <TextField label="일자·유효기간" name="period" maxLength={100} placeholder="2025.02.27 ~ 2027.02.26" optional defaultValue={item?.period} error={errors.period} />
+          </div>
+          <CertificateImageField initial={item && { image: item.image, width: item.width, height: item.height }} canUpload={canUpload} error={errors.image ?? errors.width ?? errors.height} onUploading={setUploading} />
+          <CheckField name="published" label="홈페이지에 공개" hint="끄면 관리자 화면에서만 보입니다. 유효기간이 지난 자료는 꺼 두세요." defaultChecked={item?.published ?? true} />
         </>
       )}
     </AdminForm>
