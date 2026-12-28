@@ -19,6 +19,10 @@ const storage = process.env.AWS_ENDPOINT_URL_S3 && process.env.NEON_BUCKET
 
 const nextConfig: NextConfig = {
   images: {
+    // Vercel 이미지 변환(/_next/image)은 무료 한도(월 5,000회)를 넘으면 비용이 든다. 사이트 사진은 미리 WebP로 압축해 두었고,
+    // 관리자 업로드도 브라우저에서 1600px WebP로 줄여 올리므로 변환을 쓰지 않는다.
+    // 끄면 원본 파일이 그대로 나가므로, public/images에 새 사진을 넣을 때도 WebP로 압축해 가볍게 유지해야 한다.
+    unoptimized: true,
     remotePatterns: storage
       ? [{ protocol: "https", hostname: storage.url.hostname, pathname: `/${storage.bucket}/projects/**` }]
       : [],

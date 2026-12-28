@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ChangeEvent } from "react";
+import { compressImage } from "./compress-image";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_PROJECT_IMAGES } from "@/lib/validation";
 
 const small = "min-h-11 flex-1 px-1 text-sm font-semibold";
@@ -19,7 +20,6 @@ export function PhotoField({ initial, canUpload, error, onUploading }: { initial
     const problems: string[] = [];
     const valid = files.filter((file) => {
       if (!IMAGE_TYPES.includes(file.type)) problems.push(`${file.name}: JPG, PNG, WebP 사진만 올릴 수 있습니다.`);
-      else if (file.size > MAX_IMAGE_BYTES) problems.push(`${file.name}: 10MB보다 큰 사진은 올릴 수 없습니다.`);
       else return true;
       return false;
     });
@@ -31,14 +31,19 @@ export function PhotoField({ initial, canUpload, error, onUploading }: { initial
     for (const [i, file] of queue.entries()) {
       setProgress(`사진 ${queue.length}장 중 ${i + 1}번째를 올리고 있습니다.`);
       try {
+        const photo = await compressImage(file);
+        if (photo.file.size > MAX_IMAGE_BYTES) {
+          problems.push(`${file.name}: 줄여도 10MB가 넘어 올릴 수 없습니다.`);
+          continue;
+        }
         const ticket = await fetch("/admin/upload", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: file.type, size: file.size }),
+          body: JSON.stringify({ type: photo.type, size: photo.file.size }),
         });
         if (!ticket.ok) throw new Error("ticket");
         const { uploadUrl, url } = (await ticket.json()) as { uploadUrl: string; url: string };
-        const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+        const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": photo.type }, body: photo.file });
         if (!put.ok) throw new Error("upload");
         setImages((list) => [...list, url]);
       } catch {
@@ -78,7 +83,7 @@ export function PhotoField({ initial, canUpload, error, onUploading }: { initial
       ) : (
         <p className="border border-line bg-mist px-5 py-4 text-[15px]">사진 저장소가 연결되지 않아 지금은 새 사진을 올릴 수 없습니다. 다른 항목은 그대로 저장할 수 있습니다.</p>
       )}
-      <p className="mt-2 text-sm text-muted">JPG, PNG, WebP 형식, 한 장에 10MB까지. 추가하거나 제거한 사진은 저장을 눌러야 반영됩니다.</p>
+      <p className="mt-2 text-sm text-muted">JPG, PNG, WebP 형식. 올릴 때 가로 1600px 이하로 자동으로 줄입니다. 추가하거나 제거한 사진은 저장을 눌러야 반영됩니다.</p>
       {(problem || error) && <p role="alert" className="mt-2 text-sm font-medium whitespace-pre-line text-[#c62828]">{problem || error?.[0]}</p>}
     </fieldset>
   );
