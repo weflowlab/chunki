@@ -6,7 +6,8 @@ import { drizzle } from "drizzle-orm/neon-http";
 import { certificatesSeed, licensesSeed } from "../data/certificates";
 import { downloadsSeed } from "../data/downloads";
 import projectsSeed from "../data/projects.json";
-import { certificates, downloads, licenses, projects } from "../lib/db/schema";
+import { certificates, downloads, licenses, projects, settings } from "../lib/db/schema";
+import { DEFAULT_SOCIAL_LINKS } from "../lib/social";
 
 config({ path: ".env.local", quiet: true });
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL이 없습니다. .env.local을 확인하세요.");
@@ -34,5 +35,9 @@ async function main() {
   const [{ n: certificateCount }] = await db.select({ n: count() }).from(certificates);
   if (certificateCount === 0) await db.insert(certificates).values(certificatesSeed);
   console.log(`인증·시험 자료 ${certificateCount || certificatesSeed.length}건`);
+
+  const rows = Object.entries(DEFAULT_SOCIAL_LINKS).map(([key, value]) => ({ key, value }));
+  await db.insert(settings).values(rows).onConflictDoNothing();
+  console.log("SNS 링크 기본값 확인");
 }
 main();

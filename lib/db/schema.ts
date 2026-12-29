@@ -79,6 +79,13 @@ export const inquiries = pgTable("inquiries", {
   createdAt,
 });
 
+/** 사이트 설정(예: SNS 링크 주소). key마다 값 하나를 둔다. */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** 로그인·문의 폼 과다 요청 제한용. key에는 IP 원문 대신 해시를 저장한다. */
 export const attempts = pgTable(
   "attempts",

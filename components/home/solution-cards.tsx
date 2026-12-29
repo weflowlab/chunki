@@ -6,13 +6,9 @@ import type { Product } from "@/lib/product-types";
 /** 카드에 보여줄 종목 태그와 요약 정보. 모두 data/products.ts에 있는 내용에서 가져온다. */
 const CARD: Record<string, { tag: string; rows: (p: Product) => [string, string][] }> = {
   "tennis-court": { tag: "테니스", rows: (p) => [["단면 구성", `${p.layers.length}개 층`], ["사용 이력", "US오픈 · 전국체전"]] },
-  "artificial-turf": { tag: "축구 · 테니스", rows: () => [["제품", "축구장용 2종 · 테니스장용 2종"], ["시험 인증", "FIFA 1Star · 2Star"]] },
-  "running-track": { tag: "육상", rows: () => [["두께", "14mm"], ["제품 인증", "IAAF(현 세계육상연맹)"]] },
   "multi-purpose": { tag: "농구 · 다목적", rows: (p) => [["단면 구성", `${p.layers.length}개 층`], ["색상", `${p.colors.length}가지`]] },
   "elastic-flooring": { tag: "구기 종목", rows: (p) => [["구조", "고무칩 패드 + EPDM 패드"], ["색상", `${p.colors.length}가지`]] },
   "inline-skate": { tag: "인라인", rows: (p) => [["단면 구성", `${p.layers.length}개 층`], ["색상", `${p.colors.length}가지`]] },
-  "indoor-flooring": { tag: "헬스장 · 상업공간", rows: () => [["시리즈", "#500 · #600~800"], ["용도", "헬스장 · 복도 · 전시장"]] },
-  gymnasium: { tag: "실내체육관", rows: () => [["구조", "삼겹 적층 마루"], ["두께", "22T"]] },
 };
 
 export function SolutionCards() {

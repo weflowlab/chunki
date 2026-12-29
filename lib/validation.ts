@@ -97,6 +97,14 @@ export const downloadSchema = z.object({
   published: checkbox,
 });
 
+/** SNS 링크 주소. 비우면 홈페이지에서 아이콘을 숨긴다. */
+const socialUrl = z.string().trim().max(500, "500자 이내로 입력해 주세요.").refine(
+  (value) => !value || /^https?:\/\/[^\s]+\.[^\s]+$/.test(value),
+  "https://로 시작하는 주소를 입력해 주세요.",
+);
+
+export const socialSchema = z.object({ instagram: socialUrl.default(""), blog: socialUrl.default("") });
+
 export const licenseSchema = z.object({
   name: text("업종", 50),
   number: optionalText(50),

@@ -1,5 +1,6 @@
 /**
- * 자료실 초기 데이터. 옛 홈페이지(chun-ki.com/board/zboard.php?id=pds) 자료실 1~5번 글의 첨부파일이다.
+ * 자료실 초기 데이터. 옛 홈페이지(chun-ki.com/board/zboard.php?id=pds) 자료실 글의 첨부파일이다.
+ * DecoTurf 제안서는 2026년 12월 천기산업개발에서 받은 새 파일(48쪽)로 바꿨다.
  * 6번 공사지명원은 등기부등본(주민등록번호 일부, 임원 자택 주소)과 인감증명서가 들어 있어 올리지 않았다.
  * DB가 있으면 npm run db:seed로 downloads 표에 한 번 넣고, 이후로는 관리자 화면에서 관리한다.
  * DB가 연결되지 않은 환경에서는 자료실 화면이 이 목록을 그대로 보여준다.
@@ -7,11 +8,11 @@
 export const downloadsSeed = [
   {
     title: "DecoTurf 테니스장 바닥재 제안서",
-    description: "DecoTurf 소개와 ITF 인증서, 단면 구성, 공법 제안, 2013년까지의 시공 실적과 사진, 시방서, 유지관리 방법을 담았습니다.",
-    url: "/files/pds/decoturf-proposal-2014.pdf",
-    fileName: "천기산업개발_DecoTurf_테니스장_제안서_2014.pdf",
-    size: 5572514,
-    pages: 34,
+    description: "DecoTurf 소개와 단면 구성, 보유 인증서, 특허 시공 수의계약 사례, 국제대회·전국체전 코트를 포함한 주요 시공실적, 유지관리 방법을 담았습니다.",
+    url: "/files/pds/decoturf-proposal-2025.pdf",
+    fileName: "천기산업개발_DecoTurf_테니스장_제안서.pdf",
+    size: 11314704,
+    pages: 48,
     createdAt: new Date("2014-01-15T10:00:00+09:00"),
   },
   {
@@ -40,14 +41,5 @@ export const downloadsSeed = [
     size: 3628613,
     pages: 22,
     createdAt: new Date("2012-07-27T10:02:00+09:00"),
-  },
-  {
-    title: "DecoTurf 테니스장 바닥재 자재설명서",
-    description: "인증서, 단면 구성과 특성, 테니스장 공법 제안, 주요 시공 실적, 시방서, 유지관리 방법을 담았습니다.",
-    url: "/files/pds/decoturf-guide.pdf",
-    fileName: "천기산업개발_DecoTurf_테니스장_자재설명서.pdf",
-    size: 5111915,
-    pages: 34,
-    createdAt: new Date("2012-07-27T10:01:00+09:00"),
   },
 ];

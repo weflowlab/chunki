@@ -1,9 +1,7 @@
 /** 면허·인증 페이지 초기 데이터. DB가 없을 때 화면에 쓰고, npm run db:seed로 DB에 넣는다. 이후에는 관리자 화면에서 고친다. */
 
 export const licensesSeed = [
-  { name: "토공사업", registeredOn: "1998.02.06", number: "서초-98-02-08", issuer: "", sortOrder: 1 },
-  { name: "도장·습식·방수·석공사업", registeredOn: "1998.02.06", number: "서초-98-05-05", issuer: "경기도 광명시장", sortOrder: 2 },
-  { name: "실내건축공사업", registeredOn: "2000.07.20", number: "서초-00-01-46", issuer: "", sortOrder: 3 },
+  { name: "도장·습식·방수·석공사업", registeredOn: "1998.02.06", number: "서초-98-05-05", issuer: "경기도 광명시장", sortOrder: 1 },
 ];
 
 const portrait = { width: 567, height: 735 };

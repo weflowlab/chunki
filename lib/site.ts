@@ -13,7 +13,7 @@ export const SITE = {
     process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://www.chun-ki.com"),
   description:
-    "테니스장, 다목적구장, 실내체육관 등 체육시설 바닥재 전문 시공 기업 천기산업개발입니다. 1997년 설립 이후 전국 체육시설을 시공하고 테니스장을 운영합니다.",
+    "테니스장, 다목적구장, 인라인스케이트장 등 체육시설 바닥재 전문 시공 기업 천기산업개발입니다. 1997년 설립 이후 전국 체육시설을 시공하고 테니스장을 운영합니다.",
 } as const;
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };
@@ -35,13 +35,9 @@ export const NAV: NavItem[] = [
     children: [
       { label: "전체 제품", href: "/products" },
       { label: "테니스장", href: "/products/tennis-court" },
-      { label: "인조잔디", href: "/products/artificial-turf" },
-      { label: "육상경기장", href: "/products/running-track" },
       { label: "다목적구장 바닥재", href: "/products/multi-purpose" },
       { label: "다용도 탄성바닥재", href: "/products/elastic-flooring" },
       { label: "인라인스케이트장", href: "/products/inline-skate" },
-      { label: "실내바닥재", href: "/products/indoor-flooring" },
-      { label: "실내체육관", href: "/products/gymnasium" },
     ],
   },
   { label: "시공실적", href: "/projects" },

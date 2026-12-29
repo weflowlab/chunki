@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/footer";
+import { SiteFooter } from "@/components/site-footer";
 import { Header } from "@/components/header";
 import { ButtonLink, Container } from "@/components/ui";
 
@@ -25,7 +25,7 @@ export default function NotFound() {
           </div>
         </Container>
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

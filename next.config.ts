@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
 
-/** 옛 사이트(제로보드) 주소로 들어온 방문자를 새 페이지로 보낸다. */
+/** 옛 사이트(제로보드) 주소로 들어온 방문자를 새 페이지로 보낸다. 옛 제품 페이지 01~08의 순서다. */
 const OLD_PRODUCT_PAGES = [
   "tennis-court", "artificial-turf", "running-track", "multi-purpose",
   "elastic-flooring", "inline-skate", "indoor-flooring", "gymnasium",
 ];
+/** 지금은 취급하지 않아 제품소개에서 뺀 제품. 이 주소로 들어오면 제품소개 목록으로 보낸다. */
+const RETIRED_PRODUCTS = ["artificial-turf", "running-track", "indoor-flooring", "gymnasium"];
+const productPath = (slug: string) => (RETIRED_PRODUCTS.includes(slug) ? "/products" : `/products/${slug}`);
 const oldBoard = (path: string, id: string, destination: string, permanent = true) => ({
   source: `/board/${path}.php`,
   has: [{ type: "query" as const, key: "id", value: id }],
@@ -51,9 +54,10 @@ const nextConfig: NextConfig = {
       { source: "/01company/05.htm", destination: "/about/location", permanent: true },
       ...OLD_PRODUCT_PAGES.map((slug, i) => ({
         source: `/02product/0${i + 1}.htm`,
-        destination: `/products/${slug}`,
+        destination: productPath(slug),
         permanent: true,
       })),
+      ...RETIRED_PRODUCTS.map((slug) => ({ source: `/products/${slug}`, destination: "/products", permanent: true })),
       oldBoard("zboard", "result", "/projects"),
       oldBoard("zboard", "pds", "/downloads"),
       oldBoard("write", "request", "/contact"),

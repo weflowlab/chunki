@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -44,6 +45,8 @@ export async function createSessionToken(): Promise<string> {
 export async function verifySessionToken(token: string | undefined): Promise<boolean> {
   if (!token || getAuthProblem()) return false;
   try {
+    // jose가 만료 확인에 현재 시각(new Date())을 쓴다. 미리 그리는 중에는 여기서 멈추고 실제 요청 때만 확인한다.
+    await io();
     await jwtVerify(token, signingKey(), { ...CLAIMS, algorithms: ["HS256"], requiredClaims: ["exp"] });
     return true;
   } catch {

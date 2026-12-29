@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Field, Select, TextArea, TextField } from "@/components/contact/field";
-import { saveCertificate, saveDownload, saveLicense, saveNotice, saveProject } from "@/lib/actions/admin";
+import { saveCertificate, saveDownload, saveLicense, saveNotice, saveProject, saveSocialLinks } from "@/lib/actions/admin";
 import type { Certificate, Download, License, Notice, Project } from "@/lib/db/schema";
+import { SOCIAL_LINKS, type SocialLinks } from "@/lib/social";
 import { caretAfterDigits, formatPeriod, maskPeriod } from "@/lib/period";
 import { PROJECT_CATEGORIES } from "@/lib/validation";
 import { AdminForm, CheckField } from "./admin-form";
@@ -80,6 +81,24 @@ export function DownloadForm({ item, canUpload }: { item?: Omit<Download, "creat
             <TextField label="쪽수" name="pages" inputMode="numeric" maxLength={4} optional defaultValue={item?.pages ?? ""} error={errors.pages} hint="입력하면 파일 크기 옆에 표시됩니다." />
           </div>
           <CheckField name="published" label="홈페이지에 공개" hint="끄면 관리자 화면에서만 보입니다." defaultChecked={item?.published ?? true} />
+        </>
+      )}
+    </AdminForm>
+  );
+}
+
+export function SocialForm({ links }: { links: SocialLinks }) {
+  return (
+    <AdminForm action={saveSocialLinks} listHref="/admin/social">
+      {(errors) => (
+        <>
+          {SOCIAL_LINKS.map(({ key, label }) => (
+            <TextField
+              key={key} label={`${label} 주소`} name={key} type="url" inputMode="url" maxLength={500} optional
+              placeholder="https://" defaultValue={links[key]} error={errors[key]}
+              hint="비워 두면 홈페이지 하단에서 아이콘이 보이지 않습니다."
+            />
+          ))}
         </>
       )}
     </AdminForm>

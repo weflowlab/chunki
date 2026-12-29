@@ -8,7 +8,8 @@ import { downloadsSeed } from "@/data/downloads";
 import { compareNewest } from "./period";
 import { db } from "./db";
 import { newestFirst } from "./db/project-order";
-import { certificates, downloads, licenses, notices, projects, type Notice, type Project } from "./db/schema";
+import { certificates, downloads, licenses, notices, projects, settings, type Notice, type Project } from "./db/schema";
+import { DEFAULT_SOCIAL_LINKS, SOCIAL_LINKS, type SocialLinks } from "./social";
 
 /** 공개 화면용 조회. 관리자 변경 후에는 updateTag("projects" | "notices" | "downloads" | "certificates")로 갱신한다. */
 
@@ -75,6 +76,17 @@ export type PublicCertificate = {
 export type CertificateGroup = { title: string; docs: PublicCertificate[] };
 
 /** 면허·인증 페이지 내용. 인증 자료는 분류별로 묶고, 분류는 그 안의 첫 자료 순서대로 놓는다. */
+/** 푸터의 SNS 링크. 관리자 화면에 저장한 주소를 쓰고, 저장한 적 없는 항목은 처음 넣어 둔 주소를 쓴다. */
+export async function getSocialLinks(): Promise<SocialLinks> {
+  "use cache";
+  cacheTag("settings");
+  cacheLife("days");
+  if (!db) return DEFAULT_SOCIAL_LINKS;
+  const rows = await db.select({ key: settings.key, value: settings.value }).from(settings);
+  const saved = new Map(rows.map((r) => [r.key, r.value]));
+  return Object.fromEntries(SOCIAL_LINKS.map(({ key }) => [key, saved.get(key) ?? DEFAULT_SOCIAL_LINKS[key]])) as SocialLinks;
+}
+
 export async function getCertificatePage(): Promise<{ licenses: PublicLicense[]; groups: CertificateGroup[] }> {
   "use cache";
   cacheTag("certificates");

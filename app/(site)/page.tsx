@@ -28,9 +28,12 @@ function toItem(p: PublicProject): ShowcaseItem {
   return { ...toProjectItem(p), images: p.images };
 }
 
+/** 메인에는 지금 판매하는 제품 분야의 실적만 보여 준다. 취급을 멈춘 분야(인조잔디 등)는 시공실적 페이지에만 남긴다. */
+const CURRENT_CATEGORIES = new Set(products.map((p) => p.projectCategory).filter(Boolean));
+
 function showcaseTabs(projects: PublicProject[]): ShowcaseTab[] {
-  const withPhoto = projects.filter((p) => p.images.length > 0);
-  // 사진이 있는 실적을 최신 순(공사 연도, 같은 해면 나중 등록 순)으로 보여 준다.
+  const withPhoto = projects.filter((p) => p.images.length > 0 && CURRENT_CATEGORIES.has(p.category));
+  // 사진이 있는 실적을 최신순(연도 → 준공일 → 등록 순)으로 보여 준다.
   const all = withPhoto.slice(0, PER_TAB).map(toItem);
 
   const counts = new Map<string, number>();
@@ -64,7 +67,7 @@ export default async function Home() {
     {
       eyebrow: "Sports Flooring Since 1997",
       title: "경기가 시작되는\n바닥을 만듭니다",
-      description: "테니스장부터 육상트랙, 실내체육관까지.\n1997년부터 체육시설 바닥재를 시공해 왔습니다.",
+      description: "테니스장부터 다목적구장, 인라인스케이트장까지.\n1997년부터 체육시설 바닥재를 시공해 왔습니다.",
       image: "/images/site/hero-stadium-court.webp",
       primary: { label: "시공실적 보기", href: "/projects" },
       secondary: { label: "시공 문의", href: "/contact" },
@@ -81,7 +84,7 @@ export default async function Home() {
       eyebrow: "Flooring for Every Sport",
       title: "종목에 맞는\n바닥은 따로 있습니다",
       description: "사용할 종목과 실내외 환경에 맞춰\n바닥재를 안내해 드립니다.",
-      image: "/images/site/hero-track.webp",
+      image: "/images/site/court-top.webp",
       primary: { label: "제품 살펴보기", href: "/products" },
       secondary: { label: "시공 문의", href: "/contact" },
     },
@@ -90,7 +93,7 @@ export default async function Home() {
   const stats = [
     { value: "1997", label: "설립", description: "1997년부터 체육시설 바닥재를\n시공해 왔습니다." },
     { value: `${projects.length.toLocaleString("ko-KR")}건`, label: "공개 시공실적", description: "학교와 지자체, 기업 현장의 실적을\n공개하고 있습니다." },
-    { value: `${products.length}종`, label: "종목별 바닥재", description: "테니스장부터 육상트랙, 실내체육관까지 다룹니다." },
+    { value: `${products.length}종`, label: "종목별 바닥재", description: "테니스장부터 다목적구장,\n인라인스케이트장까지 다룹니다." },
     { value: `${courts.length}곳`, label: "운영 테니스장", description: "하드코트와 인조잔디 코트를 갖춘\n테니스장을 운영합니다." },
   ];
 
@@ -104,7 +107,7 @@ export default async function Home() {
           <SectionHead
             eyebrow="Solutions & Lineup"
             title="종목별 바닥재 라인업"
-            description={"테니스장, 육상트랙, 인조잔디부터 실내체육관까지.\n사용할 종목과 환경에 맞는 바닥재를 고르세요."}
+            description={"테니스장, 다목적구장, 탄성바닥재, 인라인스케이트장까지.\n사용할 종목과 환경에 맞는 바닥재를 고르세요."}
           />
           <SolutionCards />
         </Container>

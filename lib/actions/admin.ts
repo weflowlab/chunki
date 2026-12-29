@@ -6,8 +6,8 @@ import { logError } from "@/lib/actions/log";
 import { isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { deleteStored, isStoredFileUrl, isStoredUrl } from "@/lib/storage";
-import { certificates, downloads, inquiries, licenses, notices, projects } from "@/lib/db/schema";
-import { certificateSchema, downloadSchema, idSchema, invalid, licenseSchema, noticeSchema, projectSchema, type FormState } from "@/lib/validation";
+import { certificates, downloads, inquiries, licenses, notices, projects, settings } from "@/lib/db/schema";
+import { certificateSchema, downloadSchema, idSchema, invalid, licenseSchema, noticeSchema, projectSchema, socialSchema, type FormState } from "@/lib/validation";
 
 type Db = NonNullable<typeof db>;
 const fail = (message: string): FormState => ({ ok: false, message });
@@ -151,6 +151,18 @@ export async function deleteDownload(id: number): Promise<FormState> {
     if (row) await removePhotos([row.url]);
     updateTag("downloads");
     return done("자료를 삭제했습니다.");
+  });
+}
+
+export async function saveSocialLinks(formData: FormData): Promise<FormState> {
+  return asAdmin(async (db) => {
+    const parsed = socialSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return invalid(parsed.error);
+    for (const [key, value] of Object.entries(parsed.data)) {
+      await db.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+    }
+    updateTag("settings");
+    return done("SNS 링크를 저장했습니다. 홈페이지에 바로 표시됩니다.");
   });
 }
 
