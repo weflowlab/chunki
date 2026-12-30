@@ -16,5 +16,7 @@ export default function AdminSocialPage() {
 
 async function Content() {
   await requireAdmin();
-  return <SocialForm links={await getSocialLinks()} />;
+  const links = await getSocialLinks();
+  // 입력칸은 처음 받은 값을 계속 들고 있으므로, 저장해서 주소가 바뀌면 새 값으로 다시 그린다.
+  return <SocialForm key={Object.values(links).join("\n")} links={links} />;
 }
