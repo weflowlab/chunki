@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { FormError } from "@/components/contact/field";
 import { useFormAction } from "@/components/contact/use-form-action";
@@ -19,6 +19,7 @@ export function AdminForm({ action, id, listHref, busy = false, onSaved, childre
   children: (errors: NonNullable<FormState["errors"]>) => ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const notify = useNotify();
   // 이동한 화면은 숨겨진 채 유지되므로, 저장한 뒤에는 입력칸을 새로 만들어 이전 내용이 남지 않게 한다.
   const [round, setRound] = useState(0);
@@ -28,7 +29,9 @@ export function AdminForm({ action, id, listHref, busy = false, onSaved, childre
       notify({ ok: true, message });
       setRound((n) => n + 1);
       onSaved?.();
-      router.push(listHref);
+      // 같은 화면(예: SNS 링크)에서 저장했으면 이동하지 않고 새로 받아온다. 이동하면 브라우저에 남은 이전 화면이 다시 보일 수 있다.
+      if (pathname === listHref) router.refresh();
+      else router.push(listHref);
     },
   });
 

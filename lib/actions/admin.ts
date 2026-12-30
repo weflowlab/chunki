@@ -162,6 +162,7 @@ export async function saveSocialLinks(formData: FormData): Promise<FormState> {
       await db.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
     }
     updateTag("settings");
+    refresh();
     return done("SNS 링크를 저장했습니다. 홈페이지에 바로 표시됩니다.");
   });
 }
